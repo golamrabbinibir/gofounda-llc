@@ -51,6 +51,9 @@ class ProductController extends Controller
     public function show(Product $product)
     {
         abort_unless($product->is_active, 404);
+        if ($product->type === 'llc_package' && \App\Support\Site::isLlc()) {
+            return redirect()->route('llc.start', $product);
+        }
         $product->load(['category', 'addons', 'formFields']);
 
         return view('products.show', [

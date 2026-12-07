@@ -59,6 +59,11 @@ class AccountController extends Controller
                     $actions->push(['tone' => 'rose', 'icon' => 'doc', 'text' => 'Send your company details for '.$c->name, 'cta' => 'Add details', 'url' => route('orders.show', $c->order)]);
                 }
             }
+            \App\Models\Deposit::where('user_id', $u->id)->where('status', 'pending')->whereNotNull('meta')->get()->each(function ($dep) use ($actions) {
+                if (! empty($dep->meta['llc'])) {
+                    $actions->push(['tone' => 'amber', 'icon' => 'clock', 'text' => 'Payment pending for '.($dep->meta['llc']['llc_name'] ?? 'your LLC').' ('.money($dep->amount).'). We are confirming it.', 'cta' => 'Wallet', 'url' => route('wallet')]);
+                }
+            });
             if (\Illuminate\Support\Facades\Schema::hasTable('invoices')) {
                 $inv = \App\Models\Invoice::where('user_id', $u->id)->where('status', 'unpaid')->get();
                 if ($inv->isNotEmpty()) {

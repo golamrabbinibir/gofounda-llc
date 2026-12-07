@@ -58,7 +58,7 @@ class AuthController extends Controller
         }
         $user->markEmailAsVerified();
 
-        return redirect('/dashboard')->with('status', 'Email verified. Welcome aboard!');
+        return redirect()->intended('/dashboard')->with('status', 'Email verified. Welcome aboard!');
     }
 
     public function resendVerifyCode(Request $r, OtpService $otp)

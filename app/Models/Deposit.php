@@ -9,7 +9,7 @@ class Deposit extends Model
 {
     protected $guarded = [];
 
-    protected function casts(): array { return ['amount' => 'decimal:2', 'reviewed_at' => 'datetime']; }
+    protected function casts(): array { return ['amount' => 'decimal:2', 'reviewed_at' => 'datetime', 'meta' => 'array']; }
 
     public function user() { return $this->belongsTo(User::class); }
     public function method() { return $this->belongsTo(PaymentMethod::class, 'payment_method_id'); }

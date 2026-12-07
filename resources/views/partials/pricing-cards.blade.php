@@ -30,7 +30,7 @@
                     </ul>
                 @endif
                 <div class="mt-auto pt-8 flex justify-end">
-                    <a href="{{ route('products.show', $p) }}" class="inline-flex items-center justify-center rounded-full bg-slate-900 px-7 py-3 text-sm font-bold text-white transition hover:bg-slate-700">Select Plan</a>
+                    <a href="{{ ($p->type === 'llc_package' ? route('llc.start', $p) : route('products.show', $p)) }}" class="inline-flex items-center justify-center rounded-full bg-slate-900 px-7 py-3 text-sm font-bold text-white transition hover:bg-slate-700">Select Plan</a>
                 </div>
             </div>
         </div>

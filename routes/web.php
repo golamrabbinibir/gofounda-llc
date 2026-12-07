@@ -17,6 +17,11 @@ use Illuminate\Support\Facades\Route;
 /* ---------------- Public ---------------- */
 Route::get('/', [HomeController::class, 'home'])->name('home');
 Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/start/done', [Client\StartController::class, 'done'])->middleware(['auth', 'verified'])->name('llc.done');
+Route::get('/start/{product:slug}', [Client\StartController::class, 'show'])->name('llc.start');
+Route::post('/start/{product:slug}', [Client\StartController::class, 'details'])->middleware('throttle:30,1,r20')->name('llc.start.details');
+Route::get('/start/{product:slug}/account', [Client\StartController::class, 'account'])->name('llc.account');
+Route::post('/start/{product:slug}/account', [Client\StartController::class, 'createAccount'])->middleware('throttle:'.(app()->isLocal() ? 60 : 10).',1,r21')->name('llc.account.store');
 Route::get('/products/{product:slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/courses', [ProductController::class, 'index'])->defaults('group', 'courses')->name('courses');
 Route::get('/digital-products', [ProductController::class, 'index'])->defaults('group', 'digital')->name('digital');
@@ -128,6 +133,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/wallet/add-funds', [Client\WalletController::class, 'addFunds'])->name('wallet.add');
     Route::post('/wallet/deposit', [Client\WalletController::class, 'deposit'])->middleware('throttle:10,1,r13')->name('wallet.deposit');
     Route::get('/wallet/paypal/return', [Client\WalletController::class, 'paypalReturn'])->name('wallet.paypal.return');
+
+    Route::get('/start/{product:slug}/pay', [Client\StartController::class, 'pay'])->name('llc.pay');
+    Route::post('/start/{product:slug}/pay', [Client\StartController::class, 'submit'])->middleware('throttle:15,1,r22')->name('llc.pay.submit');
 
     Route::post('/coupon/check', [Client\OrderController::class, 'couponCheck'])->middleware('throttle:40,1,r14')->name('coupon.check');
     Route::post('/checkout/{product}', [Client\OrderController::class, 'checkout'])->middleware('throttle:20,1,r15')->name('checkout');

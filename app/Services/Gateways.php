@@ -23,8 +23,8 @@ class Gateways
     {
         $res = Http::withBasicAuth($pm->cfg('secret_key', ''), '')->asForm()->post('https://api.stripe.com/v1/checkout/sessions', [
             'mode' => 'payment',
-            'success_url' => url('/wallet').'?paid=1',
-            'cancel_url' => url('/wallet').'?cancelled=1',
+            'success_url' => ! empty($deposit->meta['llc']) ? url('/start/done').'?d='.$deposit->deposit_no : url('/wallet').'?paid=1',
+            'cancel_url' => ! empty($deposit->meta['llc']) ? url('/start/'.($deposit->meta['llc']['slug'] ?? '')).'?cancelled=1' : url('/wallet').'?cancelled=1',
             'client_reference_id' => $deposit->deposit_no,
             'line_items[0][quantity]' => 1,
             'line_items[0][price_data][currency]' => 'usd',
@@ -40,6 +40,18 @@ class Gateways
         $deposit->update(['gateway_ref' => $res->json('id')]);
 
         return $res->json('url');
+    }
+
+    /** Ask Stripe directly whether this deposit's checkout session was paid (used when the customer comes back). */
+    public function stripeVerify(PaymentMethod $pm, Deposit $dep): void
+    {
+        if (! $dep->gateway_ref || $dep->status !== 'pending') {
+            return;
+        }
+        $res = Http::withBasicAuth($pm->cfg('secret_key', ''), '')->get('https://api.stripe.com/v1/checkout/sessions/'.$dep->gateway_ref);
+        if ($res->ok() && $res->json('payment_status') === 'paid' && (int) round(((float) $dep->amount) * 100) === (int) $res->json('amount_total')) {
+            $this->deposits->approve($dep, null, 'Stripe payment confirmed');
+        }
     }
 
     /** Verify Stripe-Signature header, then credit on checkout.session.completed. */

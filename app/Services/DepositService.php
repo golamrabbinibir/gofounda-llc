@@ -33,7 +33,10 @@ class DepositService
         });
 
         $deposit->refresh();
-        if ($credited) {
+        if ($credited && ! empty($deposit->meta['llc'])) {
+            app(LlcCheckout::class)->finalizeDeposit($deposit);
+        }
+        if ($credited && empty($deposit->meta['llc'])) {
             $this->notes->notify($deposit->user, 'deposit', 'Deposit of '.Money::format($deposit->amount).' confirmed', 'Your wallet has been credited.', '/wallet', template: 'deposit_approved', vars: ['amount' => Money::format($deposit->amount), 'deposit_no' => $deposit->deposit_no]);
         }
 
