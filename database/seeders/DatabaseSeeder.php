@@ -29,8 +29,9 @@ class DatabaseSeeder extends Seeder
         $admin->save();
         $wallet->walletFor($admin);
 
+        // Demo client only on a local machine, never on the live site.
         $client = User::firstOrNew(['email' => 'client@example.com']);
-        if (! $client->exists) {
+        if (app()->environment('local') && ! $client->exists) {
             $client->name = 'Demo Client';
             $client->password = 'Client@12345';
             $client->role = 'client';
