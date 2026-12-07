@@ -1,0 +1,84 @@
+@extends('layouts.client')
+@section('title','Completed Documents — '.config('app.name'))
+@section('client')
+@php
+$info = [
+  ['filed articles','A set of formal documents filed with the Secretary of State to legally create your business entity.'],
+  ['articles of organization','The formal document filed with the state to legally create your LLC.'],
+  ['certificate of formation','The state certificate confirming that your LLC now legally exists.'],
+  ['organizer','A document signed by the Organizer which identifies the initial members of the Limited Liability Company.'],
+  ['banking resolution','A resolution adopted by the members to authorize opening a bank account and to name who has signature authority.'],
+  ['operating agreement','A private agreement between the members of the LLC. It sets out ownership, rights and responsibilities.'],
+  ['ein','Your Employer Identification Number letter from the IRS. You need it to open bank accounts and file taxes.'],
+  ['annual report','Your yearly report that keeps the company in good standing with the state.'],
+  ['registered agent','Confirmation of your registered agent service for the company.'],
+  ['dissolution','Filed to properly close a business entity that is no longer doing business.'],
+];
+$desc = function ($t) use ($info) { foreach ($info as [$k,$d]) { if (str_contains(strtolower($t), $k)) return $d; } return 'A document prepared and delivered by our team for your company.'; };
+@endphp
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <div><h1 class="text-2xl font-extrabold tracking-tight">Completed Documents</h1>
+  <p class="mt-1 text-sm text-slate-500">Documents our team has prepared and delivered for your company.</p></div>
+</div>
+
+@if(empty($companies))
+<div class="mt-6 card p-10 text-center">
+  <div class="text-4xl">📂</div>
+  <p class="mt-3 font-semibold text-slate-900">No documents yet</p>
+  <p class="mt-1 text-sm text-slate-500">Once you order an LLC, its documents will be listed here. You will see each one as <b>Processing</b> until it is ready.</p>
+</div>
+@else
+<div x-data="{ c: '{{ $companies[0]['order']->id }}' }">
+  @if(count($companies) > 1)
+  <div class="mt-5 flex flex-wrap gap-2">
+    @foreach($companies as $g)
+    <button type="button" @click="c='{{ $g['order']->id }}'" :class="c==='{{ $g['order']->id }}' ? 'bg-brand-700 text-white border-brand-700' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'" class="rounded-full border px-4 py-1.5 text-sm font-semibold">{{ $g['name'] }}</button>
+    @endforeach
+  </div>
+  @endif
+
+  @foreach($companies as $g)
+  @php($ready = collect($g['slots'])->filter(fn ($x) => $x['doc'])->count())
+  <section class="mt-7" x-show="c==='{{ $g['order']->id }}'">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-gradient-to-r from-brand-700 to-[#e63e66] px-5 py-3 text-white">
+      <span class="text-lg">🏢</span>
+      <h2 class="font-bold text-base sm:text-lg">{{ $g['name'] }}</h2>
+      @if($g['state'])<span class="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{{ $g['state'] }}</span>@endif
+      <span class="text-xs text-white/80 sm:ml-auto">Order #{{ $g['order']->order_no }} · {{ $ready }} of {{ count($g['slots']) }} ready</span>
+    </div>
+    <div class="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    @foreach($g['slots'] as $slot)
+    @php($d = $slot['doc'])
+    @php($ext = $d ? strtoupper(pathinfo((string) $d->original_name, PATHINFO_EXTENSION) ?: 'FILE') : '')
+    <div class="group card p-5 flex flex-col transition duration-200 {{ $d ? 'hover:-translate-y-0.5 hover:shadow-xl' : '' }}">
+      <div class="flex items-start justify-between gap-3">
+        <div class="h-11 w-11 rounded-xl {{ $d ? 'bg-brand-50 text-brand-700' : 'bg-slate-100 text-slate-400' }} grid place-items-center">
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5"/></svg>
+        </div>
+        @if($d)
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Completed</span>
+        @else
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700"><span class="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-500"></span>Processing</span>
+        @endif
+      </div>
+      <h3 class="mt-4 font-bold text-slate-900 transition-colors {{ $d ? 'group-hover:text-brand-700' : '' }}">{{ $slot['title'] }}</h3>
+      <p class="mt-1 text-sm text-slate-500 leading-relaxed flex-1">{{ $desc($slot['title']) }}</p>
+      <p class="mt-3 text-xs text-slate-400">{{ $d ? $g['name'].' · '.optional($d->uploaded_at)->format('M d, Y') : 'We are preparing this document for you.' }}</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        @if($d)
+          @if(in_array($ext,['PDF','JPG','JPEG','PNG']))
+          <a href="{{ route('orders.documents.view',[$d->order,$d]) }}" target="_blank" class="rounded-xl bg-brand-50 px-5 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-100">View .{{ $ext }}</a>
+          @endif
+          <a href="{{ route('orders.documents.download',[$d->order,$d]) }}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m0 0 4-4m-4 4-4-4M5 20h14"/></svg>Download</a>
+        @else
+          <span class="rounded-xl bg-slate-100 px-5 py-2.5 text-sm font-semibold text-slate-400 cursor-not-allowed">Available soon</span>
+        @endif
+      </div>
+    </div>
+    @endforeach
+    </div>
+  </section>
+  @endforeach
+</div>
+@endif
+@endsection
