@@ -49,7 +49,7 @@ $disc = (float) $order->discount;
   <div class="meta">
     <div><h4>Billed to</h4><p><b>{{ $order->user->name }}</b></p><p>{{ $order->user->email }}</p>@if($order->user->phone)<p>{{ $order->user->phone }}</p>@endif @if($order->user->country)<p>{{ $order->user->country }}</p>@endif</div>
     <div><h4>Invoice</h4><p><b>INV-{{ $order->order_no }}</b></p><p>Order {{ $order->order_no }}</p><p>Date: {{ $order->created_at->format('M d, Y') }}</p></div>
-    <div><h4>Payment</h4><p>{{ ucfirst($order->payment_method ?: 'wallet') }} balance</p><p><span class="pill">{{ $order->status === 'refunded' ? 'REFUNDED' : ($order->status === 'cancelled' ? 'CANCELLED' : 'PAID') }}</span></p><p class="small">Order status: {{ $order->statusLabel() }}</p></div>
+    <div><h4>Payment</h4><p>{{ $order->paidViaLabel() }}</p>@if($order->payment_ref)<p class="small">Ref: {{ $order->payment_ref }}</p>@endif<p><span class="pill">{{ $order->status === 'refunded' ? 'REFUNDED' : ($order->status === 'cancelled' ? 'CANCELLED' : 'PAID') }}</span></p><p class="small">Order status: {{ $order->statusLabel() }}</p></div>
   </div>
   <table>
     <thead><tr><th>Item</th><th class="r">Unit price</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead>

@@ -9,7 +9,7 @@ use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Models\User;
 use App\Services\Gateways;
-use App\Services\LlcCheckout;
+use App\Services\CheckoutService;
 use App\Services\NotificationService;
 use App\Services\OtpService;
 use App\Services\WalletService;
@@ -34,6 +34,17 @@ class StartController extends Controller
         return session('llc_start.'.$product->id);
     }
 
+    /** Hand the wizard answers to the common payment page. */
+    private function toPay(Product $product, array $d): void
+    {
+        session(['pay_intent' => [
+            'token' => (string) Str::uuid(), 'product_id' => $product->id, 'title' => $product->title, 'label' => $d['llc_name'],
+            'state' => $d['state'], 'qty' => 1, 'addons' => [], 'form' => [], 'coupon' => null, 'plan_id' => null,
+            'extra' => ['Preferred LLC name' => $d['llc_name'], 'Business category' => $d['category']],
+            'back' => route('llc.start', $product),
+        ], 'url.intended' => route('pay')]);
+    }
+
     public function show(Product $product)
     {
         $this->pkg($product);
@@ -41,7 +52,7 @@ class StartController extends Controller
         return view('llc.start', [
             'product' => $product,
             'states' => config('llc_states', []),
-            'categories' => LlcCheckout::CATEGORIES,
+            'categories' => CheckoutService::CATEGORIES,
             'intent' => $this->intent($product) ?? [],
         ]);
     }
@@ -51,15 +62,15 @@ class StartController extends Controller
         $this->pkg($product);
         $d = $r->validate([
             'llc_name' => ['required', 'string', 'max:120'],
-            'category' => ['required', \Illuminate\Validation\Rule::in(LlcCheckout::CATEGORIES)],
+            'category' => ['required', \Illuminate\Validation\Rule::in(CheckoutService::CATEGORIES)],
             'state' => ['required', \Illuminate\Validation\Rule::in(array_keys(config('llc_states', [])))],
         ]);
         session(['llc_start.'.$product->id => $d + ['product_id' => $product->id, 'slug' => $product->slug]]);
 
         if (Auth::check()) {
-            session(['url.intended' => route('llc.pay', $product)]);
+            $this->toPay($product, $d);
 
-            return redirect()->route('llc.pay', $product);
+            return redirect()->route('pay');
         }
 
         return redirect()->route('llc.account', $product);
@@ -68,14 +79,16 @@ class StartController extends Controller
     public function account(Request $r, Product $product)
     {
         $this->pkg($product);
-        if (Auth::check()) {
-            return redirect()->route('llc.pay', $product);
+        if (Auth::check() && $this->intent($product)) {
+            $this->toPay($product, $this->intent($product));
+
+            return redirect()->route('pay');
         }
         if (! $this->intent($product)) {
             return redirect()->route('llc.start', $product);
         }
 
-        return view('llc.start-account', ['product' => $product, 'intent' => $this->intent($product), 'q' => app(LlcCheckout::class)->quote($product, $this->intent($product)['state'])]);
+        return view('llc.start-account', ['product' => $product, 'intent' => $this->intent($product) + ['label' => $this->intent($product)['llc_name']], 'q' => app(CheckoutService::class)->quote(new User(), ['product_id' => $product->id, 'state' => $this->intent($product)['state']])]);
     }
 
     public function createAccount(Request $r, Product $product, WalletService $wallet)
@@ -100,110 +113,10 @@ class StartController extends Controller
         $keep = $this->intent($product);
         Auth::login($user);
         $r->session()->regenerate();
-        session(['llc_start.'.$product->id => $keep, 'url.intended' => route('llc.pay', $product)]);
+        $this->toPay($product, $keep);
         $code = app(OtpService::class)->issue($user, 'verify');
         $r->session()->flash('dev_code', app(OtpService::class)->devHint($code));
 
         return redirect()->route('verification.notice');
-    }
-
-    public function pay(Request $r, Product $product, WalletService $wallet)
-    {
-        $this->pkg($product);
-        $intent = $this->intent($product);
-        if (! $intent) {
-            return redirect()->route('llc.start', $product);
-        }
-        $q = app(LlcCheckout::class)->quote($product, $intent['state']);
-        $methods = PaymentMethod::where('is_active', true)->orderBy('sort_order')->get();
-        $balance = (float) $wallet->walletFor($r->user())->balance;
-
-        return view('llc.start-pay', [
-            'product' => $product, 'intent' => $intent, 'q' => $q,
-            'balance' => $balance, 'enough' => Money::toCents($balance) >= $q['total'],
-            'crypto' => $methods->where('driver', 'crypto')->values(),
-            'card' => $methods->firstWhere('driver', 'stripe'),
-        ]);
-    }
-
-    public function submit(Request $r, Product $product, LlcCheckout $co, WalletService $wallet, Gateways $gw, NotificationService $n)
-    {
-        $this->pkg($product);
-        $intent = $this->intent($product);
-        if (! $intent) {
-            return redirect()->route('llc.start', $product);
-        }
-        $user = $r->user();
-        $q = $co->quote($product, $intent['state']);
-        $total = Money::fromCents($q['total']);
-        $d = $r->validate(['method' => ['required', 'in:wallet,crypto,card']]);
-
-        if ($d['method'] === 'wallet') {
-            if (Money::toCents($wallet->walletFor($user)->balance) < $q['total']) {
-                return back()->withErrors(['method' => 'Your wallet balance is not enough. Add funds, or pay by crypto or card.']);
-            }
-            try {
-                $order = $co->payFromWallet($user, $product, $intent, 'start-'.$product->id.'-'.Str::random(10));
-            } catch (\Throwable $e) {
-                return back()->withErrors(['method' => $e instanceof \DomainException ? $e->getMessage() : 'Could not place the order. Please try again.']);
-            }
-            session()->forget('llc_start.'.$product->id);
-
-            return redirect()->route('orders.show', $order)->with('status', 'Payment received. Your order is confirmed. Please send us the remaining details below.');
-        }
-
-        $meta = ['llc' => $intent];
-        if ($d['method'] === 'crypto') {
-            $x = $r->validate([
-                'payment_method_id' => ['required', 'integer'],
-                'txid' => ['required', 'string', 'max:190'],
-                'proof' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
-            ]);
-            $pm = PaymentMethod::where('is_active', true)->where('driver', 'crypto')->findOrFail($x['payment_method_id']);
-            $dep = Deposit::create([
-                'deposit_no' => 'DEP-'.now()->format('ymd').'-'.strtoupper(Str::random(6)),
-                'user_id' => $user->id, 'payment_method_id' => $pm->id, 'amount' => $total, 'currency' => 'USD',
-                'user_reference' => $x['txid'], 'meta' => $meta,
-                'proof_file' => $r->hasFile('proof') ? $r->file('proof')->store('deposit-proofs') : null,
-            ]);
-            $n->notifyAdmins('deposit', 'New LLC order payment '.$dep->deposit_no, Money::format($total).' crypto from '.$user->name.' for '.$intent['llc_name'], '/admin/deposits');
-            session()->forget('llc_start.'.$product->id);
-
-            return redirect()->route('dashboard')->with('status', 'Payment submitted. Your order is pending while our team confirms the crypto payment. We will email you as soon as it is approved.');
-        }
-
-        $pm = PaymentMethod::where('is_active', true)->where('driver', 'stripe')->firstOrFail();
-        $dep = Deposit::create([
-            'deposit_no' => 'DEP-'.now()->format('ymd').'-'.strtoupper(Str::random(6)),
-            'user_id' => $user->id, 'payment_method_id' => $pm->id, 'amount' => $total, 'currency' => 'USD', 'meta' => $meta,
-        ]);
-        try {
-            return redirect()->away($gw->stripeCheckout($pm, $dep));
-        } catch (\Throwable $e) {
-            $dep->update(['status' => 'failed', 'admin_note' => substr($e->getMessage(), 0, 190)]);
-
-            return back()->withErrors(['method' => 'Could not start the card payment. Please try another method or try again.']);
-        }
-    }
-
-    /** Customer returns from Stripe: confirm with Stripe, then show the order. */
-    public function done(Request $r, Gateways $gw)
-    {
-        $dep = Deposit::where('deposit_no', (string) $r->query('d'))->where('user_id', $r->user()->id)->firstOrFail();
-        if ($dep->status === 'pending' && ($pm = $dep->method) && $pm->driver === 'stripe') {
-            try {
-                $gw->stripeVerify($pm, $dep);
-            } catch (\Throwable $e) {
-            }
-            $dep->refresh();
-        }
-        $order = Order::where('user_id', $r->user()->id)->where('idempotency_key', 'dep-'.$dep->id)->first();
-        if ($order) {
-            session()->forget('llc_start.'.($dep->meta['llc']['product_id'] ?? 0));
-
-            return redirect()->route('orders.show', $order)->with('status', 'Payment received. Your order is confirmed. Please send us the remaining details below.');
-        }
-
-        return redirect()->route('dashboard')->with('status', 'We are confirming your card payment. Your order will appear here in a moment.');
     }
 }

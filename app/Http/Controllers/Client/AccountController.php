@@ -60,8 +60,8 @@ class AccountController extends Controller
                 }
             }
             \App\Models\Deposit::where('user_id', $u->id)->where('status', 'pending')->whereNotNull('meta')->get()->each(function ($dep) use ($actions) {
-                if (! empty($dep->meta['llc'])) {
-                    $actions->push(['tone' => 'amber', 'icon' => 'clock', 'text' => 'Payment pending for '.($dep->meta['llc']['llc_name'] ?? 'your LLC').' ('.money($dep->amount).'). We are confirming it.', 'cta' => 'Wallet', 'url' => route('wallet')]);
+                if (! empty($dep->meta['order'])) {
+                    $actions->push(['tone' => 'amber', 'icon' => 'clock', 'text' => 'Payment pending for '.($dep->meta['order']['label'] ?? $dep->meta['order']['title'] ?? 'your order').' ('.money($dep->amount).'). We are confirming it.', 'cta' => 'Wallet', 'url' => route('wallet')]);
                 }
             });
             if (\Illuminate\Support\Facades\Schema::hasTable('invoices')) {

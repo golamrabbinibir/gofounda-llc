@@ -16,7 +16,7 @@
                 if(j.ok){ this.applied=true; this.discount=j.discount; this.ok=true; this.msg=j.message; this.code=j.code; } else { this.applied=false; this.discount=0; this.ok=false; this.msg=j.message||'Could not apply this coupon.'; }
             }catch(e){ this.ok=false; this.msg='Could not check the coupon. Please try again.'; }
             this.loading=false;
-        }, max: {{ $product->stockCount() !== null && ! $product->isPreorder() ? max(1, min($product->stockCount(), 20)) : 20 }}, get total(){ return ((this.unit + this.addons.reduce((s,id)=>s+(this.prices[id]||0),0)) * this.qty).toFixed(2) } }" x-init="$watch('qty',()=>clear()); $watch('addons',()=>clear()); $watch('planId',()=>clear())">
+        }, max: {{ $product->stockCount() !== null && ! $product->isPreorder() ? max(1, min($product->stockCount(), 20)) : 20 }}, get total(){ const f = (this.state && this.fees[this.state]) ? this.fees[this.state] : 0; return (((this.unit + this.addons.reduce((s,id)=>s+(this.prices[id]||0),0)) * this.qty) + f).toFixed(2) } }" x-init="$watch('qty',()=>clear()); $watch('addons',()=>clear()); $watch('planId',()=>clear())">
         <div class="lg:col-span-2 space-y-6">
             <div class="card overflow-hidden">
                 <div class="h-64 sm:h-80 bg-gradient-to-br from-brand-500 to-violet-600 grid place-items-center relative">
@@ -83,7 +83,7 @@
                     @if($product->ask_state)
                         <div><label class="label">State of formation <span class="text-rose-500">*</span></label>
                         <select name="state" x-model="state" required class="input"><option value="">Select a state…</option>@foreach(config('llc_states') as $st => $fee)<option value="{{ $st }}">{{ $st }}</option>@endforeach</select>
-                        <p class="mt-1.5 text-xs text-slate-500" x-show="state" x-cloak>State filing fee for <b x-text="state"></b>: <b>$<span x-text="fees[state]"></span></b>. You do not pay it now. After you place your order, a pay option for the state fee appears on your order page, then we continue.</p></div>
+                        <p class="mt-1.5 text-xs text-slate-500" x-show="state" x-cloak>State filing fee for <b x-text="state"></b>: <b>$<span x-text="fees[state]"></span></b>. It is added to your total and paid together with your order.</p></div>
                     @endif
                     @auth
                         @foreach($product->orderFormFields() as $f)
@@ -126,8 +126,7 @@
                         <div class="flex items-center justify-between"><span class="text-sm text-slate-500">Total</span><span class="text-2xl font-extrabold">$<span x-text="payable().toFixed(2)"></span></span></div>
                     </div>
                     @auth
-                        <p x-show="payable() > balance" x-cloak class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700">Your balance is not enough for this total. <a href="{{ route('wallet') }}" class="font-semibold underline">Add balance</a> to continue.</p>
-                        <button type="submit" :disabled="payable() > balance" class="btn-primary w-full justify-center py-3 disabled:opacity-40 disabled:cursor-not-allowed">Buy now</button>
+                        <button type="submit" class="btn-primary w-full justify-center py-3">Buy now</button>
                         @include('partials.buy-modal', ['product' => $product, 'mode' => 'page', 'showQty' => ! $product->ask_state && $product->type !== 'llc_package'])
                         <p class="text-xs text-center text-slate-500">Wallet: {{ money(app(\App\Services\WalletService::class)->walletFor(auth()->user())->balance) }} · <a href="{{ route('wallet') }}" class="text-brand-600 font-semibold">Add balance</a></p>
                     @else

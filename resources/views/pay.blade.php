@@ -1,16 +1,20 @@
 @extends('layouts.app')
 @section('title', 'Payment — '.config('app.name'))
 @section('content')
+@if(($intent['extra'] ?? []) && $product->type === 'llc_package')
 @include('llc._start-shell', ['step' => 3])
+@else
+<div class="max-w-5xl mx-auto px-4 sm:px-6 pt-8"><a href="{{ $intent['back'] ?? route('home') }}" class="text-sm font-semibold text-slate-500 hover:text-slate-800">← Back</a></div>
+@endif
 @php($firstCrypto = $crypto->first())
 <div class="max-w-5xl mx-auto px-4 sm:px-6 mt-6 pb-16 grid gap-6 lg:grid-cols-3"
      x-data="{ m: '{{ $enough ? 'wallet' : ($crypto->isNotEmpty() ? 'crypto' : ($card ? 'card' : 'wallet')) }}', pm: {{ $firstCrypto?->id ?? 'null' }} }">
-    <form method="POST" action="{{ route('llc.pay.submit', $product) }}" enctype="multipart/form-data" class="lg:col-span-2 space-y-4">
+    <form method="POST" action="{{ route('pay.submit') }}" enctype="multipart/form-data" class="lg:col-span-2 space-y-4">
         @csrf
         <input type="hidden" name="method" :value="m">
         <div>
             <h1 class="text-2xl font-extrabold tracking-tight">Choose how to pay</h1>
-            <p class="mt-1 text-sm text-slate-500">Total to pay: <b class="text-slate-900">{{ money($q['total'] / 100) }}</b> ({{ $intent['state'] }} LLC)</p>
+            <p class="mt-1 text-sm text-slate-500">Total to pay: <b class="text-slate-900">{{ money($q['total'] / 100) }}</b> @if(!empty($intent['state']))({{ $intent['state'] }} LLC, state fee included)@endif</p>
         </div>
         @if($errors->any())<div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{ $errors->first() }}</div>@endif
 

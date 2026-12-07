@@ -120,15 +120,20 @@ class OrderController extends Controller
         }
         $data = $r->validate($rules);
 
+        $intent = [
+            'token' => (string) \Illuminate\Support\Str::uuid(), 'product_id' => $product->id, 'title' => $product->title, 'label' => null,
+            'state' => $data['state'] ?? null, 'qty' => (int) ($data['qty'] ?? 1), 'addons' => $data['addons'] ?? [], 'form' => $data['form'] ?? [],
+            'coupon' => ! empty($data['coupon']) ? $data['coupon'] : null, 'plan_id' => isset($data['plan_id']) ? (int) $data['plan_id'] : null,
+            'extra' => [], 'back' => route('products.show', $product),
+        ];
         try {
-            $order = $orders->checkoutWithWallet($r->user(), $product, $data['addons'] ?? [], $data['form'] ?? [], $data['idempotency_key'], $data['state'] ?? null, (int) ($data['qty'] ?? 1), $data['coupon'] ?? null, isset($data['plan_id']) ? (int) $data['plan_id'] : null);
-        } catch (InsufficientBalanceException $e) {
-            return redirect()->route('wallet')->withErrors(['amount' => 'Your wallet balance is too low for this purchase. Add balance and try again.']);
+            app(\App\Services\CheckoutService::class)->quote($r->user(), $intent);
         } catch (\DomainException $e) {
             return back()->withErrors(['product' => $e->getMessage()])->withInput();
         }
+        session(['pay_intent' => $intent]);
 
-        return redirect()->route('orders.show', $order)->with('status', 'Order placed successfully.');
+        return redirect()->route('pay');
     }
 
     public function index(Request $r)

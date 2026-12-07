@@ -27,6 +27,12 @@ class Order extends Model
         7 => ['Documents delivered', 'Your LLC documents are ready on your order page.', 'Done'],
     ];
 
+    /** How the customer paid: Account balance, Card (Stripe) or Crypto. */
+    public function paidViaLabel(): string
+    {
+        return ['card' => 'Card (Stripe)', 'crypto' => 'Crypto'][$this->paid_via] ?? 'Account balance';
+    }
+
     public function hasStateFeeDue(): bool
     {
         return $this->items->contains(fn ($it) => $it->stateFeeDue());

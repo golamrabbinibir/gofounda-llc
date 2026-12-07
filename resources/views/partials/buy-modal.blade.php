@@ -61,21 +61,20 @@
         <div class="flex justify-between" x-show="applied" x-cloak><span class="text-slate-500">Coupon discount</span><span class="font-semibold text-emerald-600">&minus;$<span x-text="discount.toFixed(2)"></span></span></div>
         <div class="flex justify-between border-t border-slate-200 pt-2 text-base"><span class="font-semibold">Total to pay</span><span class="font-extrabold">$<span x-text="payable().toFixed(2)"></span></span></div>
       </div>
-      <p x-show="payable() > balance" x-cloak class="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-700">Your balance is not enough. <a href="{{ route('wallet') }}" class="font-semibold underline">Add balance</a> to continue.</p>
 
       @if($mode === 'card')
       <form method="POST" action="{{ route('checkout', $product) }}" @submit="busy=true">
         @csrf <input type="hidden" name="idempotency_key" value="{{ \Illuminate\Support\Str::uuid() }}"><input type="hidden" name="qty" :value="qty"><input type="hidden" name="coupon" :value="applied ? code : ''">
         <div class="grid grid-cols-2 gap-3">
           <button type="button" @click="open=false" class="btn-ghost justify-center py-3 border border-slate-200">Cancel</button>
-          <button type="submit" :disabled="busy || payable() > balance" class="btn-primary justify-center py-3 disabled:opacity-40 disabled:cursor-not-allowed">Confirm &amp; pay</button>
+          <button type="submit" :disabled="busy " class="btn-primary justify-center py-3 disabled:opacity-40 disabled:cursor-not-allowed">Continue to payment</button>
         </div>
       </form>
       @else
       <input type="hidden" form="buyForm" name="coupon" :value="applied ? code : ''">
       <div class="grid grid-cols-2 gap-3">
         <button type="button" @click="open=false" class="btn-ghost justify-center py-3 border border-slate-200">Cancel</button>
-        <button type="button" @click="confirmed=true; busy=true; $refs.buyForm.requestSubmit()" :disabled="busy || payable() > balance" class="btn-primary justify-center py-3 disabled:opacity-40 disabled:cursor-not-allowed">Confirm &amp; pay</button>
+        <button type="button" @click="confirmed=true; busy=true; $refs.buyForm.requestSubmit()" :disabled="busy " class="btn-primary justify-center py-3 disabled:opacity-40 disabled:cursor-not-allowed">Continue to payment</button>
       </div>
       @endif
     </div>

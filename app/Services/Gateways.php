@@ -23,14 +23,14 @@ class Gateways
     {
         $res = Http::withBasicAuth($pm->cfg('secret_key', ''), '')->asForm()->post('https://api.stripe.com/v1/checkout/sessions', [
             'mode' => 'payment',
-            'success_url' => ! empty($deposit->meta['llc']) ? url('/start/done').'?d='.$deposit->deposit_no : url('/wallet').'?paid=1',
-            'cancel_url' => ! empty($deposit->meta['llc']) ? url('/start/'.($deposit->meta['llc']['slug'] ?? '')).'?cancelled=1' : url('/wallet').'?cancelled=1',
+            'success_url' => ! empty($deposit->meta['order']) ? url('/pay/done').'?d='.$deposit->deposit_no : url('/wallet').'?paid=1',
+            'cancel_url' => ! empty($deposit->meta['order']) ? ($deposit->meta['order']['back'] ?? url('/')) : url('/wallet').'?cancelled=1',
             'client_reference_id' => $deposit->deposit_no,
             'line_items[0][quantity]' => 1,
             'line_items[0][price_data][currency]' => 'usd',
             'line_items[0][price_data][unit_amount]' => (int) round(((float) $deposit->amount) * 100),
-            'line_items[0][price_data][product_data][name]' => ! empty($deposit->meta['llc'])
-                ? ((\App\Models\Product::find($deposit->meta['llc']['product_id'] ?? 0)?->title ?? 'LLC formation').' - '.($deposit->meta['llc']['llc_name'] ?? '').' ('.($deposit->meta['llc']['state'] ?? '').' state fee included)')
+            'line_items[0][price_data][product_data][name]' => ! empty($deposit->meta['order'])
+                ? trim(($deposit->meta['order']['title'] ?? 'Order').(! empty($deposit->meta['order']['label']) ? ' - '.$deposit->meta['order']['label'] : '').(! empty($deposit->meta['order']['state']) ? ' ('.$deposit->meta['order']['state'].' state fee included)' : ''))
                 : 'Wallet deposit '.$deposit->deposit_no,
             'metadata[deposit_no]' => $deposit->deposit_no,
         ]);
@@ -52,7 +52,8 @@ class Gateways
         }
         $res = Http::withBasicAuth($pm->cfg('secret_key', ''), '')->get('https://api.stripe.com/v1/checkout/sessions/'.$dep->gateway_ref);
         if ($res->ok() && $res->json('payment_status') === 'paid' && (int) round(((float) $dep->amount) * 100) === (int) $res->json('amount_total')) {
-            $this->deposits->approve($dep, null, 'Stripe payment confirmed');
+            $dep->update(['meta' => array_merge($dep->meta ?? [], ['txn' => $res->json('payment_intent')])]);
+            $this->deposits->approve($dep->refresh(), null, 'Stripe payment confirmed');
         }
     }
 
@@ -85,7 +86,8 @@ class Gateways
             if (($session['payment_status'] ?? '') === 'paid') {
                 $dep = Deposit::where('gateway_ref', $session['id'] ?? '')->first();
                 if ($dep && (int) round(((float) $dep->amount) * 100) === (int) ($session['amount_total'] ?? -1)) {
-                    $this->deposits->approve($dep, null, 'Stripe payment confirmed');
+                    $dep->update(['meta' => array_merge($dep->meta ?? [], ['txn' => $session['payment_intent'] ?? null])]);
+                    $this->deposits->approve($dep->refresh(), null, 'Stripe payment confirmed');
                 }
             }
         }

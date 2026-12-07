@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title','Order '.$order->order_no)
 @section('content')
-<x-page-head :title="$order->order_no" :back="['Orders', route('admin.orders.index')]" :sub="'Placed '.$order->created_at->format('M d, Y · H:i').' · '.money($order->total).' · paid from '.($order->payment_method ?: 'wallet')">
+<x-page-head :title="$order->order_no" :back="['Orders', route('admin.orders.index')]" :sub="'Placed '.$order->created_at->format('M d, Y · H:i').' · '.money($order->total).' · paid with '.$order->paidViaLabel().($order->payment_ref ? ' ('.$order->payment_ref.')' : '')">
     <x-slot:actions><a href="{{ route('admin.orders.invoice',$order->id) }}" target="_blank" class="ibtn !py-2.5">⬇ Download invoice</a><x-badge :status="$order->status"/></x-slot:actions>
 </x-page-head>
 <div class="mt-6 grid xl:grid-cols-3 gap-6">
