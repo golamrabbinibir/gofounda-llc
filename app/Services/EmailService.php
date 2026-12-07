@@ -28,6 +28,13 @@ class EmailService
             'body' => "Hi {name},\n\nWe have received your order **{order_no}**. The total was **{total}**.\n\nYou can follow its progress, upload documents and download deliveries from your dashboard.",
             'button' => 'View my order', 'vars' => ['name', 'order_no', 'total'],
         ],
+        'order_receipt' => [
+            'group' => 'Orders', 'name' => 'Order receipt (payment received)', 'when' => 'A client pays for an order (balance, card or crypto)',
+            'subject' => 'Receipt for order {order_no}: {total} paid',
+            'heading' => 'Payment received, thank you',
+            'body' => "Hi {name},\n\nThank you! We received your payment for order **{order_no}**.\n\n{details}\n\nNext, open your order to send any remaining details. Our team will take it from there.",
+            'button' => 'View my order', 'vars' => ['name', 'order_no', 'total', 'details'],
+        ],
         'order_status' => [
             'group' => 'Orders', 'name' => 'Order status changed', 'when' => 'An order moves to a new status (processing, completed, ...)',
             'subject' => 'Order {order_no} is now {status}',

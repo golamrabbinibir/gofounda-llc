@@ -53,10 +53,11 @@ class CheckoutService
     public function place(User $user, array $intent, string $idemKey, string $via = 'wallet', ?string $ref = null): Order
     {
         $p = Product::findOrFail($intent['product_id']);
-        $order = $this->orders->checkoutWithWallet($user, $p, $intent['addons'] ?? [], $intent['form'] ?? [], $idemKey, $intent['state'] ?? null, (int) ($intent['qty'] ?? 1), $intent['coupon'] ?? null, ! empty($intent['plan_id']) ? (int) $intent['plan_id'] : null);
+        $order = $this->orders->checkoutWithWallet($user, $p, $intent['addons'] ?? [], $intent['form'] ?? [], $idemKey, $intent['state'] ?? null, (int) ($intent['qty'] ?? 1), $intent['coupon'] ?? null, ! empty($intent['plan_id']) ? (int) $intent['plan_id'] : null, true);
+        $created = $order->wasRecentlyCreated;
         $order->load('items');
         if ($order->hasStateFeeDue()) {
-            $order = $this->orders->payStateFee($order, $user);
+            $order = $this->orders->payStateFee($order, $user, true);
         }
         foreach (($intent['extra'] ?? []) as $label => $v) {
             if ($v && ! $order->responses()->where('label', $label)->exists()) {
@@ -66,8 +67,44 @@ class CheckoutService
         if (! $order->paid_via) {
             $order->update(['paid_via' => $via, 'payment_ref' => $ref]);
         }
+        if ($created) {
+            $this->sendReceipt($user, $order->refresh()->load('items', 'responses'));
+        }
 
         return $order;
+    }
+
+    /** One email for everything: package, state fee, total, how it was paid, and the transaction id. */
+    private function sendReceipt(User $user, Order $order): void
+    {
+        $lines = [];
+        foreach ($order->items as $it) {
+            $lines[] = '**'.$it->title_snapshot.($it->plan_label ? ' ('.$it->plan_label.')' : '').($it->qty > 1 ? ' × '.$it->qty : '').'**: '.Money::format($it->price_snapshot * $it->qty);
+            foreach ($it->addons ?? [] as $a) {
+                $lines[] = '+ '.$a['title'].': '.Money::format($a['price']);
+            }
+            if ((float) $it->state_fee > 0) {
+                $lines[] = ($it->state ? $it->state.' ' : '').'state filing fee: '.Money::format($it->state_fee);
+            }
+        }
+        if ((float) $order->discount > 0) {
+            $lines[] = 'Discount: -'.Money::format($order->discount);
+        }
+        $lines[] = '**Total paid: '.Money::format($order->total).'**';
+        $lines[] = '';
+        $lines[] = 'Paid with: '.$order->paidViaLabel();
+        if ($order->payment_ref) {
+            $lines[] = ($order->paid_via === 'card' ? 'Stripe transaction ID: ' : 'Crypto TXID: ').$order->payment_ref;
+        }
+        foreach ($order->responses as $resp) {
+            if ($resp->value) {
+                $lines[] = $resp->label.': '.$resp->value;
+            }
+        }
+        $date = $order->created_at->format('M d, Y');
+        $lines[] = 'Date: '.$date;
+
+        app(NotificationService::class)->notify($user, 'order', 'Order '.$order->order_no.' confirmed', 'Thank you! Your payment of '.Money::format($order->total).' was received.', '/orders/'.$order->id, template: 'order_receipt', vars: ['order_no' => $order->order_no, 'total' => Money::format($order->total), 'details' => implode("\n", $lines)]);
     }
 
     /** Called when a card/crypto deposit carrying an order has been confirmed and credited. */

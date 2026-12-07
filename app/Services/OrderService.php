@@ -38,7 +38,7 @@ class OrderService
      * @param array<int> $addonIds
      * @param array<string,string> $formData  field name => value
      */
-    public function checkoutWithWallet(User $user, Product $product, array $addonIds, array $formData, string $idemKey, ?string $state = null, int $qty = 1, ?string $couponCode = null, ?int $planId = null): Order
+    public function checkoutWithWallet(User $user, Product $product, array $addonIds, array $formData, string $idemKey, ?string $state = null, int $qty = 1, ?string $couponCode = null, ?int $planId = null, bool $quiet = false): Order
     {
         $qty = max(1, min(20, $qty));
         $order = DB::transaction(function () use ($user, $product, $addonIds, $formData, $idemKey, $state, $qty, $couponCode, $planId) {
@@ -173,7 +173,9 @@ class OrderService
                 app(ReferralService::class)->rewardFirstOrder($user);
             } catch (\Throwable $e) {
             }
-            $this->notes->notify($user, 'order', 'Order '.$order->order_no.' confirmed', 'Thank you! Your order total was '.Money::format($order->total).'.', '/orders/'.$order->id, template: 'order_confirmed', vars: ['order_no' => $order->order_no, 'total' => Money::format($order->total)]);
+            if (! $quiet) {
+                $this->notes->notify($user, 'order', 'Order '.$order->order_no.' confirmed', 'Thank you! Your order total was '.Money::format($order->total).'.', '/orders/'.$order->id, template: 'order_confirmed', vars: ['order_no' => $order->order_no, 'total' => Money::format($order->total)]);
+            }
             $this->notes->notifyAdmins('new_order', 'New order '.$order->order_no, Money::format($order->total).' from '.$user->name, '/admin/orders/'.$order->id);
         }
 
@@ -349,7 +351,7 @@ class OrderService
     }
 
     /** Customer pays the state filing fee from the wallet after placing the order. */
-    public function payStateFee(Order $order, User $user): Order
+    public function payStateFee(Order $order, User $user, bool $quiet = false): Order
     {
         $paid = DB::transaction(function () use ($order, $user) {
             $o = Order::whereKey($order->id)->lockForUpdate()->with('items')->firstOrFail();
@@ -377,8 +379,10 @@ class OrderService
             return $o;
         });
 
-        $this->notes->notify($user, 'order', 'State fee paid for '.$paid->order_no, 'Thank you. We will continue with your LLC filing.', '/orders/'.$paid->id);
-        $this->notes->notifyAdmins('state_fee_paid', 'State fee paid '.$paid->order_no, $user->name.' paid the state filing fee. You can start the filing.', '/admin/orders/'.$paid->id);
+        if (! $quiet) {
+            $this->notes->notify($user, 'order', 'State fee paid for '.$paid->order_no, 'Thank you. We will continue with your LLC filing.', '/orders/'.$paid->id);
+            $this->notes->notifyAdmins('state_fee_paid', 'State fee paid '.$paid->order_no, $user->name.' paid the state filing fee. You can start the filing.', '/admin/orders/'.$paid->id);
+        }
 
         return $paid;
     }
