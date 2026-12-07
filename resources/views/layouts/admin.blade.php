@@ -142,6 +142,7 @@ $initials = strtoupper(substr($au->name, 0, 1));
                     <div x-show="user" x-cloak x-transition class="absolute right-0 mt-2 w-56 rounded-2xl bg-white p-2 shadow-xl ring-1 ring-slate-200">
                         <div class="px-3 py-2"><p class="text-sm font-semibold truncate">{{ $au->name }}</p><p class="text-xs capitalize text-slate-500">{{ $au->role }}</p></div>
                         @if($au->role === 'super_admin')<a href="{{ route('admin.staff.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"><x-icon name="users" class="h-4 w-4"/>Team access</a>@endif
+                        @if($au->role === 'super_admin')<a href="{{ route('admin.branding.index') }}" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"><x-icon name="plus" class="h-4 w-4"/>Logo</a>@endif
                         <form method="POST" action="{{ route('logout') }}">@csrf<button class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50"><x-icon name="logout" class="h-4 w-4"/>Sign out</button></form>
                     </div>
                 </div>

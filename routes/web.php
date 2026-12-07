@@ -261,6 +261,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
             Route::post('/staff', [Admin\StaffController::class, 'store'])->name('staff.store');
             Route::put('/staff/{user}', [Admin\StaffController::class, 'update'])->name('staff.update');
             Route::delete('/staff/{user}', [Admin\StaffController::class, 'destroy'])->name('staff.destroy');
+            Route::get('/logo', [Admin\BrandingController::class, 'index'])->name('branding.index');
+            Route::post('/logo', [Admin\BrandingController::class, 'store'])->name('branding.store');
+            Route::delete('/logo', [Admin\BrandingController::class, 'destroy'])->name('branding.destroy');
         });
 
         Route::get('/deposits', [Admin\FinanceController::class, 'deposits'])->name('deposits');
