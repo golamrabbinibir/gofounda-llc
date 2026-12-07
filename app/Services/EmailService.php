@@ -165,7 +165,11 @@ class EmailService
         }
         $d['brand_name'] = $d['brand_name'] ?: config('app.name');
         $d['from_name'] = $d['from_name'] ?: config('app.name');
-        $d['support_email'] = $d['support_email'] ?: config('mail.from.address');
+        $d['support_email'] = $d['support_email'] ?: (config('app.support_email') ?: config('mail.from.address'));
+        if (! $d['logo_url'] && config('app.logo') && ! str_contains((string) config('app.logo'), 'logo-none')) {
+            $logo = (string) config('app.logo');
+            $d['logo_url'] = preg_match('#^https?://#', $logo) ? $logo : rtrim((string) config('app.url'), '/').'/'.ltrim($logo, '/');
+        }
 
         return $d;
     }

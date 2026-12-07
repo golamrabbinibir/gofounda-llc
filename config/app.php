@@ -65,6 +65,9 @@ return [
     // Optional separate address for the admin panel, e.g. work.gofounda.com (empty = same address).
     'admin_domain' => env('ADMIN_DOMAIN', ''),
 
+    // Shown as "Need help?" at the bottom of emails.
+    'support_email' => env('SUPPORT_EMAIL', 'support@gofounda.com'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

@@ -16,7 +16,7 @@
     <tr><td style="padding:0 6px 22px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td align="left" style="vertical-align:middle;">
-          @if($d['logo_url'])<span style="display:inline-block;background:{{ $d['header_from'] }};background-image:linear-gradient(120deg,{{ $d['header_from'] }},{{ $d['header_to'] }});border-radius:14px;padding:11px 18px;"><img src="{{ $d['logo_url'] }}" alt="{{ $d['brand_name'] }}" height="30" style="height:30px;width:auto;border:0;display:block;"></span>@else<span style="font-size:24px;font-weight:800;color:{{ $d['header_to'] }};">{{ $d['brand_name'] }}</span>@endif
+          @if($d['logo_url'])<span style="display:inline-block;background:#ffffff;border:1px solid #efe4dc;border-radius:14px;padding:10px 16px;"><img src="{{ $d['logo_url'] }}" alt="{{ $d['brand_name'] }}" height="34" style="height:34px;width:auto;border:0;display:block;"></span>@else<span style="font-size:24px;font-weight:800;color:{{ $d['header_to'] }};">{{ $d['brand_name'] }}</span>@endif
         </td>
         <td align="right" style="vertical-align:middle;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a817b;">{{ $tag }}</td>
       </tr></table>
