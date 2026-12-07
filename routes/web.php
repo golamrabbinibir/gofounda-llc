@@ -28,7 +28,7 @@ Route::get('/llc-formation', [HomeController::class, 'llc'])->name('llc');
 Route::get('/pricing', [HomeController::class, 'pricing'])->name('pricing');
 Route::get('/about', [HomeController::class, 'about'])->name('about');
 Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
-Route::post('/contact', [HomeController::class, 'contactSend'])->middleware('throttle:5,1')->name('contact.send');
+Route::post('/contact', [HomeController::class, 'contactSend'])->middleware('throttle:5,1,r1')->name('contact.send');
 Route::get('/faq', [HomeController::class, 'faq'])->name('faq');
 Route::get('/privacy-policy', [HomeController::class, 'page'])->defaults('slug', 'privacy-policy')->name('privacy');
 Route::get('/terms-and-conditions', [HomeController::class, 'page'])->defaults('slug', 'terms-and-conditions')->name('terms');
@@ -45,9 +45,9 @@ Route::controller(LlcSiteController::class)->group(function () {
     Route::get('/llc-cost-calculator', 'calculator')->name('llc.calculator');
     Route::get('/find-my-plan', 'findPlan')->name('llc.find');
     Route::get('/track-order', 'track')->name('llc.track');
-    Route::post('/track-order', 'trackLookup')->middleware('throttle:15,1')->name('llc.track.lookup');
+    Route::post('/track-order', 'trackLookup')->middleware('throttle:15,1,r2')->name('llc.track.lookup');
     Route::get('/book-consultation', 'consult')->name('llc.consult');
-    Route::post('/book-consultation', 'consultStore')->middleware('throttle:5,1')->name('llc.consult.store');
+    Route::post('/book-consultation', 'consultStore')->middleware('throttle:5,1,r3')->name('llc.consult.store');
     Route::get('/robots.txt', 'robots');
     Route::get('/sitemap.xml', 'sitemap');
 });
@@ -58,7 +58,7 @@ Route::get('/ref/{code}', function (Request $r, string $code) {
 })->name('referral.link');
 
 /* ---------------- Live chat (guests + clients) ---------------- */
-Route::prefix('chat')->name('chat.')->middleware('throttle:60,1')->group(function () {
+Route::prefix('chat')->name('chat.')->middleware('throttle:60,1,r4')->group(function () {
     Route::post('/start', [ChatController::class, 'start'])->name('start');
     Route::get('/messages', [ChatController::class, 'messages'])->name('messages');
     Route::post('/send', [ChatController::class, 'send'])->name('send');
@@ -90,15 +90,15 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.redirect');
     Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('google.callback');
     Route::get('/register', fn () => redirect()->route('login', array_filter(['email' => request('email')])))->name('register'); // sign-up now lives on the sign-in page
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:'.(app()->isLocal() ? 60 : 10).',1');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:'.(app()->isLocal() ? 60 : 10).',1,r5');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login/check', [AuthController::class, 'checkEmail'])->middleware('throttle:'.(app()->isLocal() ? 120 : 20).',1')->name('login.check');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:'.(app()->isLocal() ? 60 : 8).',1');
+    Route::post('/login/check', [AuthController::class, 'checkEmail'])->middleware('throttle:'.(app()->isLocal() ? 120 : 20).',1,r6')->name('login.check');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:'.(app()->isLocal() ? 60 : 8).',1,r7');
     Route::get('/login/code', [AuthController::class, 'showOtp'])->name('login.otp');
-    Route::post('/login/code', [AuthController::class, 'verifyOtp'])->middleware('throttle:'.(app()->isLocal() ? 60 : 10).',1')->name('login.otp.verify');
-    Route::post('/login/code/resend', [AuthController::class, 'resendOtp'])->middleware('throttle:5,1')->name('login.otp.resend');
+    Route::post('/login/code', [AuthController::class, 'verifyOtp'])->middleware('throttle:'.(app()->isLocal() ? 60 : 10).',1,r8')->name('login.otp.verify');
+    Route::post('/login/code/resend', [AuthController::class, 'resendOtp'])->middleware('throttle:5,1,r9')->name('login.otp.resend');
     Route::get('/forgot-password', [AuthController::class, 'showForgot'])->name('password.request');
-    Route::post('/forgot-password', [AuthController::class, 'sendReset'])->middleware('throttle:5,1')->name('password.email');
+    Route::post('/forgot-password', [AuthController::class, 'sendReset'])->middleware('throttle:5,1,r10')->name('password.email');
     Route::get('/reset-password/{token}', [AuthController::class, 'showReset'])->name('password.reset');
     Route::post('/reset-password', [AuthController::class, 'reset'])->name('password.update');
 });
@@ -112,8 +112,8 @@ Route::middleware('auth')->group(function () {
 
         return redirect('/dashboard')->with('status', 'Email verified. Welcome aboard!');
     })->middleware('signed')->name('verification.verify');
-    Route::post('/email/verify-code', [AuthController::class, 'verifyCode'])->middleware('throttle:10,1')->name('verification.code');
-    Route::post('/email/verification-notification', [AuthController::class, 'resendVerifyCode'])->middleware('throttle:5,1')->name('verification.send');
+    Route::post('/email/verify-code', [AuthController::class, 'verifyCode'])->middleware('throttle:10,1,r11')->name('verification.code');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerifyCode'])->middleware('throttle:5,1,r12')->name('verification.send');
 });
 
 /* ---------------- Client area ---------------- */
@@ -126,25 +126,25 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('/wallet', [Client\WalletController::class, 'index'])->name('wallet');
     Route::get('/wallet/add-funds', [Client\WalletController::class, 'addFunds'])->name('wallet.add');
-    Route::post('/wallet/deposit', [Client\WalletController::class, 'deposit'])->middleware('throttle:10,1')->name('wallet.deposit');
+    Route::post('/wallet/deposit', [Client\WalletController::class, 'deposit'])->middleware('throttle:10,1,r13')->name('wallet.deposit');
     Route::get('/wallet/paypal/return', [Client\WalletController::class, 'paypalReturn'])->name('wallet.paypal.return');
 
-    Route::post('/coupon/check', [Client\OrderController::class, 'couponCheck'])->middleware('throttle:40,1')->name('coupon.check');
-    Route::post('/checkout/{product}', [Client\OrderController::class, 'checkout'])->middleware('throttle:20,1')->name('checkout');
+    Route::post('/coupon/check', [Client\OrderController::class, 'couponCheck'])->middleware('throttle:40,1,r14')->name('coupon.check');
+    Route::post('/checkout/{product}', [Client\OrderController::class, 'checkout'])->middleware('throttle:20,1,r15')->name('checkout');
     Route::get('/orders', [Client\OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [Client\OrderController::class, 'show'])->name('orders.show');
     Route::get('/orders/{order}/receipt', [Client\OrderController::class, 'receipt'])->name('orders.receipt');
-    Route::post('/orders/{order}/messages', [Client\OrderController::class, 'message'])->middleware('throttle:30,1')->name('orders.message');
+    Route::post('/orders/{order}/messages', [Client\OrderController::class, 'message'])->middleware('throttle:30,1,r16')->name('orders.message');
     Route::get('/orders/{order}/documents/{document}/download', [Client\OrderController::class, 'downloadDocument'])->name('orders.documents.download');
     Route::get('/orders/{order}/documents/{document}/view', [Client\OrderController::class, 'viewDocument'])->name('orders.documents.view');
     Route::get('/documents', [Client\OrderController::class, 'completedDocuments'])->name('documents.index');
-    Route::post('/orders/{order}/state-fee', [Client\OrderController::class, 'payStateFee'])->middleware('throttle:10,1')->name('orders.state-fee');
+    Route::post('/orders/{order}/state-fee', [Client\OrderController::class, 'payStateFee'])->middleware('throttle:10,1,r17')->name('orders.state-fee');
     Route::post('/orders/{order}/info', [Client\OrderController::class, 'submitInfo'])->name('orders.info');
     Route::post('/orders/{order}/documents/{document}', [Client\OrderController::class, 'uploadDocument'])->name('orders.documents.upload');
 
     Route::get('/invoices', [Client\InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/{invoice}', [Client\InvoiceController::class, 'show'])->name('invoices.show');
-    Route::post('/invoices/{invoice}/pay', [Client\InvoiceController::class, 'pay'])->middleware('throttle:10,1')->name('invoices.pay');
+    Route::post('/invoices/{invoice}/pay', [Client\InvoiceController::class, 'pay'])->middleware('throttle:10,1,r18')->name('invoices.pay');
     Route::get('/mailbox', [Client\LlcController::class, 'mailbox'])->name('mailbox.index');
     Route::get('/my-llc', [Client\LlcController::class, 'index'])->name('my-llc.index');
     Route::get('/my-llc/{order}', [Client\LlcController::class, 'show'])->name('my-llc.show');
@@ -156,7 +156,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/referrals', [Client\GrowthController::class, 'referrals'])->name('referrals.index');
 
     Route::get('/downloads', [Client\DownloadController::class, 'index'])->name('downloads.index');
-    Route::get('/downloads/{grant}/get', [Client\DownloadController::class, 'get'])->middleware('throttle:30,1')->name('downloads.get');
+    Route::get('/downloads/{grant}/get', [Client\DownloadController::class, 'get'])->middleware('throttle:30,1,r19')->name('downloads.get');
 
     Route::get('/support', [Client\TicketController::class, 'index'])->name('tickets.index');
     Route::get('/support/tickets/new', [Client\TicketController::class, 'create'])->name('tickets.create');
