@@ -29,7 +29,9 @@ class Gateways
             'line_items[0][quantity]' => 1,
             'line_items[0][price_data][currency]' => 'usd',
             'line_items[0][price_data][unit_amount]' => (int) round(((float) $deposit->amount) * 100),
-            'line_items[0][price_data][product_data][name]' => 'Wallet deposit '.$deposit->deposit_no,
+            'line_items[0][price_data][product_data][name]' => ! empty($deposit->meta['llc'])
+                ? ((\App\Models\Product::find($deposit->meta['llc']['product_id'] ?? 0)?->title ?? 'LLC formation').' - '.($deposit->meta['llc']['llc_name'] ?? '').' ('.($deposit->meta['llc']['state'] ?? '').' state fee included)')
+                : 'Wallet deposit '.$deposit->deposit_no,
             'metadata[deposit_no]' => $deposit->deposit_no,
         ]);
 
