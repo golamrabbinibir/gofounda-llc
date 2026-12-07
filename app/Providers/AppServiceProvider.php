@@ -27,5 +27,13 @@ class AppServiceProvider extends ServiceProvider
                 break;
             }
         }
+        // A tab icon (favicon) uploaded from Admin → Logo.
+        foreach (['png', 'ico', 'jpg', 'jpeg', 'webp'] as $ext) {
+            $file = public_path('storage/branding/favicon.'.$ext);
+            if (is_file($file)) {
+                config(['app.favicon' => '/storage/branding/favicon.'.$ext.'?v='.filemtime($file)]);
+                break;
+            }
+        }
     }
 }

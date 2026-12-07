@@ -272,6 +272,8 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
             Route::get('/logo', [Admin\BrandingController::class, 'index'])->name('branding.index');
             Route::post('/logo', [Admin\BrandingController::class, 'store'])->name('branding.store');
             Route::delete('/logo', [Admin\BrandingController::class, 'destroy'])->name('branding.destroy');
+            Route::post('/favicon', [Admin\BrandingController::class, 'storeFavicon'])->name('branding.favicon.store');
+            Route::delete('/favicon', [Admin\BrandingController::class, 'destroyFavicon'])->name('branding.favicon.destroy');
         });
 
         Route::get('/deposits', [Admin\FinanceController::class, 'deposits'])->name('deposits');
