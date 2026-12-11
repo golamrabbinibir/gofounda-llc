@@ -65,17 +65,17 @@ class DemoService
         return $user;
     }
 
-    private function order(User $user, Product $p, string $status, string $state, bool $feePaid, string $company, $when, array $docs): void
+    private function order(User $user, Product $p, string $status, string $state, bool $feePaid, string $company, $when, array $docs, string $paidVia = 'wallet', ?string $ref = null, bool $needsInfo = false): Order
     {
         $fee = (float) (config('llc_states')[$state] ?? 100);
         $order = Order::create([
             'order_no' => 'ORD-'.$when->format('ymd').'-'.strtoupper(Str::random(6)),
             'user_id' => $user->id,
-            'subtotal' => $p->price, 'discount' => 0, 'total' => $p->price,
-            'payment_method' => 'wallet', 'status' => $status,
+            'subtotal' => $p->price + ($feePaid ? $fee : 0), 'discount' => 0, 'total' => $p->price + ($feePaid ? $fee : 0),
+            'payment_method' => 'wallet', 'paid_via' => $paidVia, 'payment_ref' => $ref, 'status' => $status,
             'idempotency_key' => 'demo-'.Str::uuid(),
-            'requires_info' => false, 'info_submitted_at' => $when,
-            'process_stage' => $status === 'completed' ? 7 : 4,
+            'requires_info' => $needsInfo, 'info_submitted_at' => $needsInfo ? null : $when,
+            'process_stage' => $status === 'completed' ? 7 : ($needsInfo ? 1 : 4),
             'completed_at' => $status === 'completed' ? $when->copy()->addDays(9) : null,
         ]);
         $order->forceFill(['created_at' => $when, 'updated_at' => $when])->save();
@@ -103,6 +103,52 @@ class DemoService
                 'title' => $title, 'direction' => 'team', 'status' => 'approved', 'file_path' => $path,
                 'original_name' => Str::slug($title).'.pdf', 'uploaded_at' => $when->copy()->addDays(9),
             ]);
+        }
+
+        return $order;
+    }
+
+    /** Sample LLC orders, payments and deadlines for a local demo client (once; skipped if the client already has orders). */
+    public function seedClient(User $user): void
+    {
+        if (Order::where('user_id', $user->id)->exists()) {
+            return;
+        }
+        $pro = Product::where('slug', 'llc-pro-package')->first() ?? Product::where('type', 'llc_package')->first();
+        if (! $pro) {
+            return;
+        }
+        $starter = Product::where('slug', 'llc-starter-package')->first() ?? $pro;
+        $premium = Product::where('slug', 'llc-premium-package')->first() ?? $pro;
+
+        try {
+            // How the starting balance was paid (the team records this when it adds balance).
+            \App\Models\WalletTransaction::where('user_id', $user->id)->where('type', 'admin_credit')->whereNull('paid_via')
+                ->update(['paid_via' => 'Binance Pay', 'payment_ref' => 'BN-20261203-884127']);
+
+            $done = $this->order($user, $pro, 'completed', 'Wyoming', true, 'Sunrise Digital LLC', now()->subDays(24), [
+                'Filed Articles', 'Statement of the Organizer', 'Operating Agreement', 'EIN Confirmation Letter (CP 575)', 'Banking Resolution',
+            ], 'card', 'pi_3QDemoSunrise8k2LmN');
+            app(ComplianceService::class)->seedForOrder($done->load('items'));
+            $this->order($user, $starter, 'in_progress', 'Delaware', true, 'Northwind Studio LLC', now()->subDays(3), [], 'crypto', 'a91f3c70be5d2c84e1f6bb0d7c3a49e2f58b1d6c0a7e9f3b2d4c6e8a0b1c2d3e');
+            $this->order($user, $premium, 'pending', 'Texas', true, 'Harbor Lane Ventures LLC', now()->subHours(5), [], 'wallet', null, true);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        try {
+            // A crypto payment waiting for the team to approve.
+            $pm = \App\Models\PaymentMethod::where('driver', 'crypto')->orderBy('sort_order')->first();
+            if ($pm) {
+                \App\Models\Deposit::create([
+                    'deposit_no' => 'DEP-'.now()->format('ymd').'-DEMO01', 'user_id' => $user->id, 'payment_method_id' => $pm->id,
+                    'amount' => $starter->price + (float) (config('llc_states')['Wyoming'] ?? 100), 'currency' => 'USD',
+                    'user_reference' => 'c47d0e19ab3f58261d9e0c7b4a5f3e8d12a6b9c04e7f1d3a5b8c2e6f9a0d4b71',
+                    'meta' => ['order' => ['token' => (string) Str::uuid(), 'product_id' => $starter->id, 'title' => $starter->title, 'label' => 'Blue Harbor Consulting LLC', 'state' => 'Wyoming', 'qty' => 1, 'addons' => [], 'form' => [], 'coupon' => null, 'plan_id' => null, 'extra' => [], 'back' => url('/')]],
+                ]);
+            }
+        } catch (\Throwable $e) {
+            report($e);
         }
     }
 

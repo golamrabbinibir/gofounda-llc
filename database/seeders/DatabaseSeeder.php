@@ -70,6 +70,11 @@ class DatabaseSeeder extends Seeder
         $this->call(NetworkProductsSeeder::class);
         $this->call(ServiceCategoriesSeeder::class);
 
+        // Sample LLC orders, payments and deadlines for the local demo client (never on the live site).
+        if (app()->environment('local') && ($demoClient = User::where('email', 'client@example.com')->first())) {
+            app(\App\Services\DemoService::class)->seedClient($demoClient);
+        }
+
         // ---- Pages ----
         foreach (array_map(fn ($slug, $p) => [$slug, $p[0], $p[1]], array_keys(config('llc_policies')), config('llc_policies')) as [$slug, $title, $content]) {
             Page::firstOrCreate(['slug' => $slug], ['title' => $title, 'content' => $content]);

@@ -56,12 +56,12 @@ class PayController extends Controller
 
         if ($d['method'] === 'wallet') {
             if (Money::toCents($wallet->walletFor($user)->balance) < $q['total']) {
-                return back()->withErrors(['method' => 'Your account balance is not enough. Add funds, or pay by crypto or card.']);
+                return back()->withErrors(['method' => 'Your account balance is not enough. Ask our team to add balance, or pay by crypto or card.']);
             }
             try {
                 $order = $co->place($user, $intent, 'pay-'.$intent['token'], 'wallet', null);
             } catch (InsufficientBalanceException $e) {
-                return back()->withErrors(['method' => 'Your account balance is not enough. Add funds, or pay by crypto or card.']);
+                return back()->withErrors(['method' => 'Your account balance is not enough. Ask our team to add balance, or pay by crypto or card.']);
             } catch (\DomainException $e) {
                 return back()->withErrors(['method' => $e->getMessage()]);
             }

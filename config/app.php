@@ -67,6 +67,8 @@ return [
 
     // Shown as "Need help?" at the bottom of emails.
     'support_email' => env('SUPPORT_EMAIL', 'support@gofounda.com'),
+    // Clients can top up their own balance only when this is on. Default: off (the team adds balance from Admin).
+    'self_topup' => (bool) env('CLIENT_TOPUP', false),
 
     /*
     |--------------------------------------------------------------------------

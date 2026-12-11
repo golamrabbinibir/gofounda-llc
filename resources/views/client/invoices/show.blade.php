@@ -29,7 +29,7 @@
         @if((float) $balance >= (float) $invoice->total)
             <form method="POST" action="{{ route('invoices.pay',$invoice) }}" onsubmit="this.querySelector('button').disabled=true">@csrf<button class="btn-primary btn-brand px-6">Pay {{ money($invoice->total) }} from wallet</button></form>
         @else
-            <a href="{{ route('wallet') }}" class="btn-primary px-6">Add balance to pay</a>
+            <a href="{{ route('tickets.create') }}" class="btn-primary px-6">Contact support to add balance</a>
         @endif
     </div>
     @if((float) $balance < (float) $invoice->total)<p class="mt-2 text-xs text-rose-600">Your balance is {{ money((float) $invoice->total - (float) $balance) }} short.</p>@endif

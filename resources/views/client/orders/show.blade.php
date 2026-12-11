@@ -25,8 +25,7 @@
         @if($walletBal >= (float) $feeItem->state_fee)
             <form method="POST" action="{{ route('orders.state-fee', $order) }}" onsubmit="return confirm('Pay {{ money($feeItem->state_fee) }} state fee from your wallet?')">@csrf<button class="rounded-full bg-slate-900 px-6 py-2.5 text-sm font-bold text-white hover:bg-slate-700">Pay {{ money($feeItem->state_fee) }} from wallet</button></form>
         @else
-            <a href="{{ route('wallet') }}" class="rounded-full bg-gradient-to-r from-brand-700 to-violet-600 px-6 py-2.5 text-sm font-bold text-white">Add funds to your wallet</a>
-            <span class="text-xs text-slate-500">Then come back here to pay the state fee.</span>
+            <a href="{{ route('tickets.create') }}" class="rounded-full bg-slate-900 px-6 py-2.5 text-sm font-bold text-white">Contact support to pay the state fee</a>
         @endif
     </div>
 </div>

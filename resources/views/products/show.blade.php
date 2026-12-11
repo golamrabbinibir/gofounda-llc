@@ -128,7 +128,7 @@
                     @auth
                         <button type="submit" class="btn-primary w-full justify-center py-3">Buy now</button>
                         @include('partials.buy-modal', ['product' => $product, 'mode' => 'page', 'showQty' => ! $product->ask_state && $product->type !== 'llc_package'])
-                        <p class="text-xs text-center text-slate-500">Wallet: {{ money(app(\App\Services\WalletService::class)->walletFor(auth()->user())->balance) }} · <a href="{{ route('wallet') }}" class="text-brand-600 font-semibold">Add balance</a></p>
+                        <p class="text-xs text-center text-slate-500">Wallet: {{ money(app(\App\Services\WalletService::class)->walletFor(auth()->user())->balance) }} · you can also pay by card or crypto</p>
                     @else
                         <a href="{{ route('login') }}" class="btn-primary w-full justify-center py-3">Buy now — sign in to continue</a>
                     @endauth

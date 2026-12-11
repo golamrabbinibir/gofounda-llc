@@ -169,7 +169,7 @@ class OrderController extends Controller
         try {
             $svc->payStateFee($order, $r->user());
         } catch (InsufficientBalanceException $e) {
-            return back()->withErrors(['state_fee' => 'Your wallet balance is not enough for the state fee. Add funds first.']);
+            return back()->withErrors(['state_fee' => 'Your wallet balance is not enough for the state fee. Contact support to add balance.']);
         } catch (\DomainException $e) {
             return back()->withErrors(['state_fee' => $e->getMessage()]);
         }

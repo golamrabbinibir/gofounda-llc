@@ -120,7 +120,7 @@ $mbUnread = $mbOrders->isEmpty() || ! \Illuminate\Support\Facades\Schema::hasTab
 
     <div class="space-y-5">
         <section class="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
-            @foreach([['Completed Documents','Articles, EIN letter and more','doc',route('documents.index')],['Order History','Receipts and past orders','orders',route('orders.index')],['Add funds','Top up your balance','wallet',route('wallet.add')],['Support & Chat','Talk to our team','chat',route('tickets.index')]] as [$t,$sub,$ic,$url])
+            @foreach([['Completed Documents','Articles, EIN letter and more','doc',route('documents.index')],['Order History','Receipts and past orders','orders',route('orders.index')],['Balance & payments','Your balance and history','wallet',route('wallet')],['Support & Chat','Talk to our team','chat',route('tickets.index')]] as [$t,$sub,$ic,$url])
             <a href="{{ $url }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition hover:bg-slate-50">
                 <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700"><x-icon :name="$ic" class="h-[18px] w-[18px]"/></span>
                 <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900">{{ $t }}</span><span class="block text-xs text-slate-500">{{ $sub }}</span></span>

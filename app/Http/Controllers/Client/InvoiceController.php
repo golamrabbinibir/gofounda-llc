@@ -30,7 +30,7 @@ class InvoiceController extends Controller
         try {
             $order = $orders->payInvoice($invoice, $r->user());
         } catch (InsufficientBalanceException $e) {
-            return back()->withErrors(['pay' => 'Your wallet balance is too low. Add balance and pay again.']);
+            return back()->withErrors(['pay' => 'Your wallet balance is too low. Contact support to add balance.']);
         } catch (\DomainException $e) {
             return back()->withErrors(['pay' => $e->getMessage()]);
         }

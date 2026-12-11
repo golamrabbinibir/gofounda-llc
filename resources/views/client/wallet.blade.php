@@ -12,9 +12,15 @@ $sub = fn($pm) => in_array($pm->driver,['bdt']) ? 'BDT · $1 = ৳'.rtrim(rtrim(
 @php($fb = ['bank'=>['🏦','#334155'],'crypto'=>['₿','#f3ba2f'],'bdt'=>['৳','#e2136e']])
 @if(\App\Support\Site::isLlc())
 <div class="card p-5">
+@if(config('app.self_topup'))
 <h2 class="font-bold">Add funds</h2>
 <p class="mt-1 text-sm text-slate-500">Top up with crypto in a few clicks. Pick an amount, send the payment and paste your transaction ID.</p>
 <a href="{{ route('wallet.add') }}" class="btn-primary mt-4 w-full justify-center py-3">+ Add funds</a>
+@else
+<h2 class="font-bold">Your balance</h2>
+<p class="mt-1 text-sm text-slate-500">Your balance is added by our team. You can also pay for any order by card or crypto at checkout. Need balance added? Contact support.</p>
+<a href="{{ route('tickets.create') }}" class="btn-ghost mt-4 w-full justify-center py-3">Contact support</a>
+@endif
 </div>
 @else
 <div class="card p-5" x-data="{ m: {{ $methods->first()->id ?? 'null' }}, amt: '', copied: false, rates: @js($methods->pluck('rate','id')->map(fn($r)=>(float)$r)), manual: ['bank','crypto','bdt'], drivers: @js($methods->pluck('driver','id')), ins: @js($methods->pluck('instructions','id')), colors: @js($methods->mapWithKeys(fn($p)=>[$p->id=>($brand[$p->code][1] ?? ($fb[$p->driver][1] ?? '#64748b'))])) }">
@@ -53,9 +59,9 @@ $sub = fn($pm) => in_array($pm->driver,['bdt']) ? 'BDT · $1 = ৳'.rtrim(rtrim(
 <div class="lg:col-span-3 space-y-6">
 <div class="card"><div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-slate-100"><h2 class="font-bold">Transaction history</h2>
 <div class="flex gap-1 text-xs font-semibold">@foreach([[null,'All'],['deposit','Deposits'],['purchase','Purchases'],['refund','Refunds']] as [$k,$l])<a href="{{ route('wallet', $k ? ['type'=>$k] : []) }}" class="rounded-lg px-3 py-1.5 {{ $tab===$k ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600' }}">{{ $l }}</a>@endforeach</div></div>
-<div class="md:hidden divide-y divide-slate-100">@forelse($tx as $t)<div class="flex items-center justify-between gap-3 px-4 py-3"><div class="min-w-0"><p class="text-sm font-semibold capitalize">{{ str_replace('_',' ',$t->type) }}</p><p class="text-[11px] text-slate-500 truncate">{{ $t->created_at->format('M d, Y H:i') }} · {{ $t->txn_id }}</p></div><div class="text-right"><p class="font-bold {{ $t->direction==='credit' ? 'text-emerald-600' : 'text-rose-600' }}">{{ $t->direction==='credit' ? '+' : '−' }}{{ money($t->amount) }}</p><p class="text-[11px] text-slate-400">Bal {{ money($t->balance_after) }}</p></div></div>@empty<p class="px-4 py-8 text-center text-sm text-slate-500">No transactions.</p>@endforelse</div>
+<div class="md:hidden divide-y divide-slate-100">@forelse($tx as $t)<div class="flex items-center justify-between gap-3 px-4 py-3"><div class="min-w-0"><p class="text-sm font-semibold capitalize">{{ str_replace('_',' ',$t->type) }}</p><p class="text-[11px] text-slate-500 truncate">{{ $t->created_at->format('M d, Y H:i') }} · {{ $t->txn_id }}</p>@if($t->paid_via)<p class="text-[11px] text-slate-500 truncate">Paid via {{ $t->paid_via }} · {{ $t->payment_ref }}</p>@endif</div><div class="text-right"><p class="font-bold {{ $t->direction==='credit' ? 'text-emerald-600' : 'text-rose-600' }}">{{ $t->direction==='credit' ? '+' : '−' }}{{ money($t->amount) }}</p><p class="text-[11px] text-slate-400">Bal {{ money($t->balance_after) }}</p></div></div>@empty<p class="px-4 py-8 text-center text-sm text-slate-500">No transactions.</p>@endforelse</div>
 <div class="overflow-x-auto hidden md:block"><table class="min-w-full divide-y divide-slate-100"><thead><tr><th class="th">Transaction</th><th class="th">Type</th><th class="th text-right">Amount</th><th class="th text-right">Balance</th></tr></thead><tbody class="divide-y divide-slate-100">
-@forelse($tx as $t)<tr><td class="td"><p class="font-mono text-xs">{{ $t->txn_id }}</p><p class="text-xs text-slate-500">{{ $t->created_at->format('M d, Y H:i') }}</p></td><td class="td capitalize">{{ str_replace('_',' ',$t->type) }}</td><td class="td text-right font-bold {{ $t->direction==='credit' ? 'text-emerald-600' : 'text-rose-600' }}">{{ $t->direction==='credit' ? '+' : '−' }}{{ money($t->amount) }}</td><td class="td text-right text-slate-500">{{ money($t->balance_after) }}</td></tr>
+@forelse($tx as $t)<tr><td class="td"><p class="font-mono text-xs">{{ $t->txn_id }}</p><p class="text-xs text-slate-500">{{ $t->created_at->format('M d, Y H:i') }}</p></td><td class="td capitalize">{{ str_replace('_',' ',$t->type) }}@if($t->paid_via)<p class="text-xs normal-case text-slate-500">Paid via {{ $t->paid_via }}<br><span class="font-mono">{{ $t->payment_ref }}</span></p>@endif</td><td class="td text-right font-bold {{ $t->direction==='credit' ? 'text-emerald-600' : 'text-rose-600' }}">{{ $t->direction==='credit' ? '+' : '−' }}{{ money($t->amount) }}</td><td class="td text-right text-slate-500">{{ money($t->balance_after) }}</td></tr>
 @empty<tr><td colspan="4" class="td text-center text-slate-500 py-10">No transactions.</td></tr>@endforelse</tbody></table></div>
 <div class="px-5 py-3">{{ $tx->links() }}</div></div>
 

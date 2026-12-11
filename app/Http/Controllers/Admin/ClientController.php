@@ -57,6 +57,7 @@ class ClientController extends Controller
             'balance' => $wallet->walletFor($user)->balance,
             'orders' => Order::where('user_id', $user->id)->latest()->take(15)->get(),
             'tx' => WalletTransaction::where('user_id', $user->id)->latest('id')->take(20)->get(),
+            'payOptions' => collect(\App\Models\PaymentMethod::orderBy('sort_order')->pluck('name'))->merge(['Cash', 'Bank transfer', 'Other'])->unique()->values(),
         ]);
     }
 
@@ -66,19 +67,28 @@ class ClientController extends Controller
             'direction' => 'required|in:credit,debit',
             'amount' => 'required|numeric|min:0.01|max:1000000',
             'reason' => 'required|max:190',
+            'paid_via' => 'required_if:direction,credit|nullable|max:60',
+            'payment_ref' => 'required_if:direction,credit|nullable|max:190',
+        ], [
+            'paid_via.required_if' => 'Select how the client paid.',
+            'payment_ref.required_if' => 'Enter the transaction ID of the client payment.',
         ]);
 
         try {
             // Server-generated key: a double click of the same form submit is protected by the request token + ledger lock.
             $key = 'adj-'.$user->id.'-'.Str::uuid();
-            $d['direction'] === 'credit'
-                ? $wallet->credit($user, $d['amount'], 'admin_credit', 'admin', $r->user()->id, $key, $d['reason'], $r->user()->id)
-                : $wallet->debit($user, $d['amount'], 'admin_debit', 'admin', $r->user()->id, $key, $d['reason'], $r->user()->id);
+            if ($d['direction'] === 'credit') {
+                $tx = $wallet->credit($user, $d['amount'], 'admin_credit', 'admin', $r->user()->id, $key, $d['reason'], $r->user()->id);
+                $tx->update(['paid_via' => $d['paid_via'], 'payment_ref' => $d['payment_ref']]);
+                $d['reason'] .= ' (Paid via '.$d['paid_via'].', transaction ID '.$d['payment_ref'].')';
+            } else {
+                $wallet->debit($user, $d['amount'], 'admin_debit', 'admin', $r->user()->id, $key, $d['reason'], $r->user()->id);
+            }
         } catch (InsufficientBalanceException $e) {
             return back()->withErrors(['amount' => 'Client balance is lower than the amount to deduct.']);
         }
 
-        Audit::log('wallet.adjust', 'user', $user->id, ['direction' => $d['direction'], 'amount' => $d['amount'], 'reason' => $d['reason']]);
+        Audit::log('wallet.adjust', 'user', $user->id, ['direction' => $d['direction'], 'amount' => $d['amount'], 'reason' => $d['reason'], 'paid_via' => $d['paid_via'] ?? null, 'payment_ref' => $d['payment_ref'] ?? null]);
         $n->notify($user, 'wallet', 'Wallet '.($d['direction'] === 'credit' ? 'credited' : 'debited').' '.Money::format($d['amount']), $d['reason'], '/wallet', template: $d['direction'] === 'credit' ? 'wallet_credit' : 'wallet_debit', vars: ['amount' => Money::format($d['amount']), 'reason' => $d['reason']]);
 
         return back()->with('status', 'Wallet adjusted.');

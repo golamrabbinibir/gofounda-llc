@@ -29,7 +29,7 @@
                     <p class="text-slate-600">We take {{ money($q['total'] / 100) }} from your balance and confirm your order right away.</p>
                     <button class="btn-primary mt-4">Pay {{ money($q['total'] / 100) }} from balance</button>
                 @else
-                    <p class="text-slate-600">You need {{ money(($q['total'] / 100) - $balance) }} more. <a href="{{ route('wallet.add') }}" class="font-semibold text-brand-700 underline">Add funds</a>, or pay by crypto or card.</p>
+                    <p class="text-slate-600">You need {{ money(($q['total'] / 100) - $balance) }} more. Ask our team to add balance, or pay by crypto or card.</p>
                 @endif
             </div>
         </div>

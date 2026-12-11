@@ -45,10 +45,10 @@ body.bg-slate-50{background-color:#f3f1ec !important}
     <div class="min-w-0">
         @php($tbBalance = (float) app(\App\Services\WalletService::class)->walletFor(auth()->user())->balance)
         <div class="sticky top-0 z-30 hidden items-center justify-end gap-3 border-b border-slate-200 bg-white/95 px-6 py-3 backdrop-blur lg:flex lg:px-10">
-            <a href="{{ route('wallet.add') }}" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm hover:bg-slate-50" title="Add funds">
+            <a href="{{ config('app.self_topup') ? route('wallet.add') : route('wallet') }}" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm hover:bg-slate-50" title="{{ config('app.self_topup') ? 'Add funds' : 'Balance and payments' }}">
                 <x-icon name="wallet" class="h-[18px] w-[18px] text-slate-500"/>
                 <span class="text-slate-500">Balance</span><b class="text-slate-900">{{ money($tbBalance) }}</b>
-                <span class="ml-1 rounded-md bg-brand-50 px-1.5 text-base font-bold leading-6 text-brand-700">+</span>
+                @if(config('app.self_topup'))<span class="ml-1 rounded-md bg-brand-50 px-1.5 text-base font-bold leading-6 text-brand-700">+</span>@endif
             </a>
             <div x-data="{ o:false }" class="relative" @keydown.escape.window="o=false" @click.outside="o=false">
                 <button type="button" @click="o=!o" class="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-slate-50">

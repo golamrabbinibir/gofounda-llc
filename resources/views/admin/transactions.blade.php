@@ -23,7 +23,7 @@
     <tbody class="divide-y divide-slate-100">
     @forelse($tx as $t)
         <tr>
-            <td class="td"><p class="font-mono text-[12.5px] font-semibold text-slate-700">{{ $t->txn_id }}</p><p class="text-xs text-slate-400">{{ $t->created_at->format('M d, Y · H:i') }}</p></td>
+            <td class="td"><p class="font-mono text-[12.5px] font-semibold text-slate-700">{{ $t->txn_id }}</p><p class="text-xs text-slate-400">{{ $t->created_at->format('M d, Y · H:i') }}</p>@if($t->paid_via)<p class="text-xs font-semibold text-slate-500">Paid via {{ $t->paid_via }} · {{ $t->payment_ref }}</p>@endif</td>
             <td class="td"><div class="flex items-center gap-2.5"><x-avatar :name="$t->user->name" size="h-8 w-8 text-xs"/><span class="text-sm font-medium">{{ $t->user->name }}</span></div></td>
             <td class="td"><span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold capitalize text-slate-600">{{ str_replace('_',' ',$t->type) }}</span></td>
             <td class="td text-right"><span class="font-bold {{ $t->direction==='credit'?'text-emerald-600':'text-rose-600' }}">{{ $t->direction==='credit'?'+':'−' }}{{ money($t->amount) }}</span></td>
