@@ -11,34 +11,38 @@
     get p() { return this.products.find(x => x.id === this.pid) || this.products[0]; },
     get chosen() { return this.p.plans.find(x => x.id === this.plan); },
     pick(id) { this.pid = id; if (!this.p.plans.find(x => x.id === this.plan)) this.plan = this.p.plans[0].id; } }"
-  x-init="if (!chosen) plan = p.plans[0].id">
+  x-init="if (!chosen) plan = p.plans[0].id" >
   @csrf
   <input type="hidden" name="product_id" :value="pid"><input type="hidden" name="plan_id" :value="plan">
   @if($pre['renew'])<input type="hidden" name="renew" value="{{ $pre['renew'] }}">@endif
   <div class="space-y-6 lg:col-span-2">
     <div class="card p-5">
       <h2 class="font-bold">1. Choose your plan</h2>
-      <div class="mt-3 grid gap-3 sm:grid-cols-3">
-        <template x-for="x in products" :key="x.id">
-          <button type="button" @click="pick(x.id)" :class="pid === x.id ? 'border-brand-600 bg-brand-50 ring-2 ring-brand-200' : 'border-slate-200 bg-white hover:bg-slate-50'" class="rounded-2xl border p-4 text-left transition">
-            <b class="block text-slate-900" x-text="x.title"></b>
-            <span class="mt-1 block text-xs text-slate-500" x-text="x.short"></span>
-          </button>
-        </template>
+      <p class="mt-1 text-sm text-slate-500">All plans give you a US number you can use anywhere in the world.</p>
+      <div class="mt-4 grid gap-4 md:grid-cols-3">
+        @foreach($products as $x)
+        <button type="button" @click="pick({{ $x['id'] }})" :class="pid === {{ $x['id'] }} ? 'border-brand-600 bg-brand-50 ring-2 ring-brand-200' : 'border-slate-200 bg-white hover:bg-slate-50'" class="flex flex-col rounded-2xl border p-4 text-left transition">
+          <span class="flex items-center justify-between gap-2"><b class="text-base text-slate-900">{{ $x['title'] }}</b><span class="grid h-5 w-5 place-items-center rounded-full border text-[11px]" :class="pid === {{ $x['id'] }} ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 text-transparent'">✓</span></span>
+          <span class="mt-1 text-xs text-slate-500">{{ $x['short'] }}</span>
+          <span class="mt-3 text-xs text-slate-400">from</span><b class="text-lg text-brand-700">${{ number_format(collect($x['plans'])->min('price'), 2) }}</b>
+          <ul class="mt-3 space-y-1.5 text-sm text-slate-700">@foreach($x['features'] as $f)<li class="flex gap-2"><span class="text-emerald-600">✓</span><span>{{ $f }}</span></li>@endforeach</ul>
+        </button>
+        @endforeach
       </div>
-      <ul class="mt-4 space-y-1.5 text-sm text-slate-700"><template x-for="f in p.features" :key="f"><li class="flex gap-2"><span class="text-emerald-600">✓</span><span x-text="f"></span></li></template></ul>
     </div>
     <div class="card p-5">
       <h2 class="font-bold">2. How long do you need it?</h2>
-      <div class="mt-3 grid gap-3 sm:grid-cols-3">
-        <template x-for="pl in p.plans" :key="pl.id">
-          <button type="button" @click="plan = pl.id" :class="plan === pl.id ? 'border-brand-600 bg-brand-50 ring-2 ring-brand-200' : 'border-slate-200 bg-white hover:bg-slate-50'" class="rounded-2xl border p-4 text-left transition">
-            <b class="block text-slate-900" x-text="pl.label"></b>
-            <span class="mt-1 block text-lg font-extrabold text-brand-700" x-text="'$' + pl.price.toFixed(2)"></span>
-          </button>
-        </template>
+      @foreach($products as $x)
+      <div class="mt-3 grid gap-3 sm:grid-cols-3" x-show="pid === {{ $x['id'] }}">
+        @foreach($x['plans'] as $pl)
+        <button type="button" @click="plan = {{ $pl['id'] }}" :class="plan === {{ $pl['id'] }} ? 'border-brand-600 bg-brand-50 ring-2 ring-brand-200' : 'border-slate-200 bg-white hover:bg-slate-50'" class="rounded-2xl border p-4 text-left transition">
+          <b class="block text-slate-900">{{ $pl['label'] }}</b>
+          <span class="mt-1 block text-lg font-extrabold text-brand-700">${{ number_format($pl['price'], 2) }}</span>
+        </button>
+        @endforeach
       </div>
-      <p class="mt-2 text-xs text-slate-400">You can renew 1 month, 6 months or 1 year plans again when they end.</p>
+      @endforeach
+      <p class="mt-3 text-xs text-slate-400">You can renew 1 month, 6 months or 1 year plans again when they end.</p>
     </div>
     <div class="card p-5">
       <h2 class="font-bold">3. Where should your number be from?</h2>
@@ -60,7 +64,10 @@
       <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4"><span class="text-sm text-slate-500">Total</span><b class="text-2xl" x-text="chosen ? '$' + chosen.price.toFixed(2) : ''"></b></div>
       @if($errors->any())<p class="mt-3 rounded-lg bg-rose-50 p-2.5 text-sm text-rose-700">{{ $errors->first() }}</p>@endif
       <button class="btn-primary mt-4 w-full justify-center py-3">Continue to payment</button>
-      <p class="mt-3 text-xs text-slate-400">After payment your order shows as <b>Processing</b>. We prepare your eSIM and approve it, then the details appear on your order page.</p>
+      <div class="mt-5 border-t border-slate-100 pt-4"><p class="text-sm font-bold">What you get</p>
+        <ul class="mt-2 space-y-1.5 text-sm text-slate-700"><template x-for="f in p.features" :key="f"><li class="flex gap-2"><span class="text-emerald-600">✓</span><span x-text="f"></span></li></template></ul></div>
+      <div class="mt-4 border-t border-slate-100 pt-4"><p class="text-sm font-bold">What happens next</p>
+        <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600"><li>You pay. Your order shows <b>Processing</b>.</li><li>We prepare your number and approve the order.</li><li>Your eSIM details (QR code and activation code) appear on your order page.</li></ol></div>
     </div>
   </div>
 </form>
