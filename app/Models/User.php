@@ -28,6 +28,12 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /** Client self top-up: per-client switch (set by admin) overrides the site-wide CLIENT_TOPUP setting. */
+    public function canTopup(): bool
+    {
+        return $this->topup_enabled === null ? (bool) config('app.self_topup') : (bool) $this->topup_enabled;
+    }
+
     public function isAdmin(): bool
     {
         return in_array($this->role, ['super_admin', 'admin'], true);

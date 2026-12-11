@@ -36,7 +36,7 @@ class WalletController extends Controller
     /** Step-by-step "Add funds" page (amount -> payment method -> send & confirm). */
     public function addFunds(Request $r, WalletService $wallet)
     {
-        if (! config('app.self_topup')) {
+        if (! $r->user()->canTopup()) {
             return redirect()->route('wallet')->with('status', 'Balance is added by our team. Contact support to add balance.');
         }
         $u = $r->user();
@@ -61,7 +61,7 @@ class WalletController extends Controller
 
     public function deposit(Request $r, Gateways $gw, NotificationService $n)
     {
-        abort_unless(config('app.self_topup'), 404);
+        abort_unless($r->user()->canTopup(), 404);
         $d = $r->validate([
             'payment_method_id' => ['required', 'integer'],
             'amount' => ['required', 'numeric', 'min:1', 'max:50000'],

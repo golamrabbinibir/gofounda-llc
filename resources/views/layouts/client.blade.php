@@ -45,10 +45,10 @@ body.bg-slate-50{background-color:#f3f1ec !important}
     <div class="min-w-0">
         @php($tbBalance = (float) app(\App\Services\WalletService::class)->walletFor(auth()->user())->balance)
         <div class="sticky top-0 z-30 hidden items-center justify-end gap-3 border-b border-slate-200 bg-white/95 px-6 py-3 backdrop-blur lg:flex lg:px-10">
-            <a href="{{ config('app.self_topup') ? route('wallet.add') : route('wallet') }}" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm hover:bg-slate-50" title="{{ config('app.self_topup') ? 'Add funds' : 'Balance and payments' }}">
+            <a href="{{ auth()->user()->canTopup() ? route('wallet.add') : route('wallet') }}" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm hover:bg-slate-50" title="{{ auth()->user()->canTopup() ? 'Add funds' : 'Balance and payments' }}">
                 <x-icon name="wallet" class="h-[18px] w-[18px] text-slate-500"/>
                 <span class="text-slate-500">Balance</span><b class="text-slate-900">{{ money($tbBalance) }}</b>
-                @if(config('app.self_topup'))<span class="ml-1 rounded-md bg-brand-50 px-1.5 text-base font-bold leading-6 text-brand-700">+</span>@endif
+                @if(auth()->user()->canTopup())<span class="ml-1 rounded-md bg-brand-50 px-1.5 text-base font-bold leading-6 text-brand-700">+</span>@endif
             </a>
             <div x-data="{ o:false }" class="relative" @keydown.escape.window="o=false" @click.outside="o=false">
                 <button type="button" @click="o=!o" class="flex items-center gap-3 rounded-xl px-2 py-1.5 hover:bg-slate-50">
@@ -57,9 +57,7 @@ body.bg-slate-50{background-color:#f3f1ec !important}
                     <svg class="h-4 w-4 text-slate-400 transition" :class="o && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7"/></svg>
                 </button>
                 <div x-show="o" x-cloak x-transition.opacity class="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1 shadow-xl">
-                    <a href="{{ route('profile') }}" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">My Profile</a>
                     <a href="{{ route('wallet') }}" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">Wallet &amp; Deposits</a>
-                    <a href="{{ route('notifications') }}" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">Notifications @if($unread)<span class="ml-1 rounded-full bg-rose-500 px-1.5 text-[10px] font-bold text-white">{{ $unread }}</span>@endif</a>
                     <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100">@csrf<button class="block w-full px-4 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50">Sign out</button></form>
                 </div>
             </div>

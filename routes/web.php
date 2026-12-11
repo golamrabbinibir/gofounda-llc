@@ -224,6 +224,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
         Route::get('/clients', [Admin\ClientController::class, 'index'])->name('clients.index');
         Route::get('/clients/{user}', [Admin\ClientController::class, 'show'])->name('clients.show');
         Route::post('/clients/{user}/wallet', [Admin\ClientController::class, 'adjust'])->name('clients.wallet');
+        Route::post('/clients/{user}/topup', [Admin\ClientController::class, 'topup'])->name('clients.topup');
         Route::put('/clients/{user}', [Admin\ClientController::class, 'update'])->name('clients.update');
 
         Route::get('/reports/deposits', [Admin\ReportController::class, 'deposits'])->name('reports.deposits');

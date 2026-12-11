@@ -16,6 +16,10 @@
 <div class="mt-6 grid xl:grid-cols-3 gap-6">
 <div class="space-y-6">
 <div class="rounded-3xl p-6 text-white" style="background:linear-gradient(135deg,#6d2689,#9b3dbd 55%,#e63e66)"><p class="text-sm text-white/70">Wallet balance</p><p class="mt-1 text-4xl font-extrabold tracking-tight">{{ money($balance) }}</p><p class="mt-3 text-xs text-white/60">{{ $orders->count() }} recent orders</p></div>
+<form method="POST" action="{{ route('admin.clients.topup',$user) }}" class="card p-5 space-y-3">@csrf<h2 class="font-bold">Client self top-up</h2>
+<p class="text-sm text-slate-500">Now: <b class="{{ $user->canTopup() ? 'text-emerald-600' : 'text-slate-700' }}">{{ $user->canTopup() ? 'ON' : 'OFF' }}</b> @if($user->topup_enabled === null)(site default)@endif</p>
+<select name="topup" class="input"><option value="default" @selected($user->topup_enabled === null)>Follow site default ({{ config('app.self_topup') ? 'ON' : 'OFF' }})</option><option value="on" @selected($user->topup_enabled === true)>ON - client can add funds</option><option value="off" @selected($user->topup_enabled === false)>OFF - only admin adds balance</option></select>
+<button class="btn-ghost w-full justify-center">Save</button></form>
 <form method="POST" action="{{ route('admin.clients.wallet',$user) }}" class="card p-5 space-y-3" x-data="{ dir: '{{ old('direction','credit') }}' }" onsubmit="return confirm('Apply this balance adjustment?')">@csrf<h2 class="font-bold">Adjust balance</h2>
 @if($errors->any())<p class="rounded-lg bg-rose-50 p-2.5 text-sm text-rose-700">{{ $errors->first() }}</p>@endif
 <select name="direction" x-model="dir" class="input"><option value="credit">Add balance (credit)</option><option value="debit">Deduct balance (debit)</option></select>

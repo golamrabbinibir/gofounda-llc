@@ -61,6 +61,14 @@ class ClientController extends Controller
         ]);
     }
 
+    public function topup(Request $r, User $user)
+    {
+        $v = $r->validate(['topup' => ['required', 'in:default,on,off']]);
+        $user->forceFill(['topup_enabled' => ['default' => null, 'on' => true, 'off' => false][$v['topup']]])->save();
+
+        return back()->with('status', 'Self top-up for this client: '.strtoupper($v['topup']).'.');
+    }
+
     public function adjust(Request $r, User $user, WalletService $wallet, NotificationService $n)
     {
         $d = $r->validate([

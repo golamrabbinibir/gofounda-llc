@@ -12,7 +12,7 @@ $sub = fn($pm) => in_array($pm->driver,['bdt']) ? 'BDT · $1 = ৳'.rtrim(rtrim(
 @php($fb = ['bank'=>['🏦','#334155'],'crypto'=>['₿','#f3ba2f'],'bdt'=>['৳','#e2136e']])
 @if(\App\Support\Site::isLlc())
 <div class="card p-5">
-@if(config('app.self_topup'))
+@if(auth()->user()->canTopup())
 <h2 class="font-bold">Add funds</h2>
 <p class="mt-1 text-sm text-slate-500">Top up with crypto in a few clicks. Pick an amount, send the payment and paste your transaction ID.</p>
 <a href="{{ route('wallet.add') }}" class="btn-primary mt-4 w-full justify-center py-3">+ Add funds</a>
