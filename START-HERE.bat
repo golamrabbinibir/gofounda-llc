@@ -26,7 +26,7 @@ if exist vendor\autoload.php (
   echo [3/5] Packages already installed - skipping.
 ) else (
   echo [3/5] Installing packages ^(a few minutes^)...
-  "%PHPEXE%" composer.phar install --no-interaction
+  "%PHPEXE%" -d extension=zip composer.phar install --no-interaction
   if errorlevel 1 goto fail
 )
 
