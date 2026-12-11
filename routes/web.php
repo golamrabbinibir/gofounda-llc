@@ -133,6 +133,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/wallet/deposit', [Client\WalletController::class, 'deposit'])->middleware('throttle:10,1,r13')->name('wallet.deposit');
     Route::get('/wallet/paypal/return', [Client\WalletController::class, 'paypalReturn'])->name('wallet.paypal.return');
 
+    Route::get('/shop', [Client\ShopController::class, 'index'])->name('shop.index');
+    Route::get('/shop/esim', [Client\ShopController::class, 'esim'])->name('shop.esim');
+    Route::post('/shop/esim', [Client\ShopController::class, 'esimOrder'])->middleware('throttle:30,1,r24')->name('shop.esim.order');
+
     Route::get('/pay', [Client\PayController::class, 'show'])->name('pay');
     Route::post('/pay', [Client\PayController::class, 'submit'])->middleware('throttle:15,1,r22')->name('pay.submit');
     Route::get('/pay/done', [Client\PayController::class, 'done'])->name('pay.done');

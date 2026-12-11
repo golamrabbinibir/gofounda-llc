@@ -11,14 +11,14 @@ $groups = [
 ];
 $more = [];
 if (\App\Support\Site::isLlc()) {
-    $groups = ['' => [['dashboard','Dashboard','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*','documents.*']],['orders.index','Order History','orders',['orders.*']],['compliance.index','Compliance','doc',['compliance.*']],['tickets.index','Support & Chat','chat',['tickets.*']]]];
-    $more = [['llc','Order a service','building',['llc']],['invoices.index','Invoices','doc',['invoices.*']],['referrals.index','Refer & Earn','users',['referrals.*']]];
+    $groups = ['' => [['dashboard','Dashboard','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*','documents.*']],['compliance.index','Compliance','doc',['compliance.*']],['tickets.index','Support & Chat','chat',['tickets.*']],['shop.index','Shop','cube',['shop.*']]]];
+    $more = [['orders.index','Order History','orders',['orders.*']],['llc','Order a service','building',['llc']],['invoices.index','Invoices','doc',['invoices.*']],['referrals.index','Refer & Earn','users',['referrals.*']]];
 }
 $unread = auth()->user()->unreadNotificationCount();
 if (\App\Support\Site::hasLlc() && \App\Models\Order::mailboxOrdersFor(auth()->id())->isNotEmpty()) {
     if (\App\Support\Site::isLlc()) { array_unshift($more, ['mailbox.index', 'Premium Mailbox', 'mail', ['mailbox.*']]); } else { $groups['Workspace'][] = ['mailbox.index', 'Premium Mailbox', 'mail', ['mailbox.*']]; }
 }
-$mobile = [['dashboard','Home','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*','documents.*']],['orders.index','Orders','orders',['orders.*']],['products.index','Shop','store',['products.*']],['tickets.index','Support','chat',['tickets.*']],['profile','Profile','user',['profile','profile.*']]];
+$mobile = [['dashboard','Home','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*','documents.*']],['orders.index','Orders','orders',['orders.*']],[\App\Support\Site::isLlc() ? 'shop.index' : 'products.index','Shop','store',['shop.*','products.*']],['tickets.index','Support','chat',['tickets.*']],['profile','Profile','user',['profile','profile.*']]];
 @endphp
 <style>@if(\App\Support\Site::isLlc())
 body.bg-slate-50{background-color:#f3f1ec !important}

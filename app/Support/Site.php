@@ -11,7 +11,7 @@ namespace App\Support;
 class Site
 {
     /** Categories that belong to the LLC & Bank storefront. */
-    public const LLC_CATEGORIES = ['llc-formation', 'us-banking-services', 'us-business-setup', 'us-address-services', 'itin-tax-services', 'stripe-payment-setup'];
+    public const LLC_CATEGORIES = ['llc-formation', 'us-banking-services', 'us-business-setup', 'us-address-services', 'itin-tax-services', 'stripe-payment-setup', 'shop-esim', 'shop-web'];
 
     public static function mode(): string
     {
