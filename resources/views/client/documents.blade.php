@@ -1,6 +1,7 @@
 @extends('layouts.client')
 @section('title','Completed Documents — '.config('app.name'))
 @section('client')
+@include('client.llc._tabs')
 @php
 $info = [
   ['filed articles','A set of formal documents filed with the Secretary of State to legally create your business entity.'],

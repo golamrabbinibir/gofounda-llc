@@ -3,7 +3,7 @@
 @section('content')
 @php
 $groups = [
-  'Workspace' => array_values(array_filter([['dashboard','Dashboard','home',['dashboard']],['orders.index',(\App\Support\Site::isLlc() ? 'Order History' : 'My Orders'),'orders',['orders.*']],\App\Support\Site::hasLlc() ? ['my-llc.index','My LLC','building',['my-llc.*']] : null,\App\Support\Site::hasLlc() ? ['documents.index','Completed Documents','doc',['documents.*']] : null,\App\Support\Site::hasLlc() ? ['compliance.index','Compliance','doc',['compliance.*']] : null,['invoices.index','Invoices','doc',['invoices.*']]])),
+  'Workspace' => array_values(array_filter([['dashboard','Dashboard','home',['dashboard']],['orders.index',(\App\Support\Site::isLlc() ? 'Order History' : 'My Orders'),'orders',['orders.*']],\App\Support\Site::hasLlc() ? ['my-llc.index','My LLC','building',['my-llc.*','documents.*']] : null,\App\Support\Site::hasLlc() ? ['documents.index','Completed Documents','doc',['documents.*']] : null,\App\Support\Site::hasLlc() ? ['compliance.index','Compliance','doc',['compliance.*']] : null,['invoices.index','Invoices','doc',['invoices.*']]])),
   'Services' => array_values(array_filter([\App\Support\Site::hasAds() ? ['business','Business Services','briefcase',['business']] : null,\App\Support\Site::hasLlc() ? ['llc','LLC Formation','building',['llc']] : null,\App\Support\Site::hasAds() ? ['digital','Digital Products','cube',['digital']] : null])),
   'Billing' => array_values(array_filter([['wallet','Wallet & Deposits','wallet',['wallet','wallet.*']],\App\Support\Site::isLlc() ? ['referrals.index','Refer & Earn','users',['referrals.*']] : null])),
   'Support' => [['tickets.index','Support & Chat','chat',['tickets.*']],['notifications','Notifications','bell',['notifications']]],
@@ -11,14 +11,14 @@ $groups = [
 ];
 $more = [];
 if (\App\Support\Site::isLlc()) {
-    $groups = ['' => [['dashboard','Dashboard','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*']],['documents.index','Completed Documents','doc',['documents.*']],['orders.index','Order History','orders',['orders.*']],['compliance.index','Compliance','doc',['compliance.*']],['tickets.index','Support & Chat','chat',['tickets.*']]]];
+    $groups = ['' => [['dashboard','Dashboard','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*','documents.*']],['orders.index','Order History','orders',['orders.*']],['compliance.index','Compliance','doc',['compliance.*']],['tickets.index','Support & Chat','chat',['tickets.*']]]];
     $more = [['llc','Order a service','building',['llc']],['invoices.index','Invoices','doc',['invoices.*']],['referrals.index','Refer & Earn','users',['referrals.*']],['notifications','Notifications','bell',['notifications']],['profile','My Profile','user',['profile','profile.*']]];
 }
 $unread = auth()->user()->unreadNotificationCount();
 if (\App\Support\Site::hasLlc() && \App\Models\Order::mailboxOrdersFor(auth()->id())->isNotEmpty()) {
     if (\App\Support\Site::isLlc()) { array_unshift($more, ['mailbox.index', 'Premium Mailbox', 'mail', ['mailbox.*']]); } else { $groups['Workspace'][] = ['mailbox.index', 'Premium Mailbox', 'mail', ['mailbox.*']]; }
 }
-$mobile = [['dashboard','Home','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*']],['orders.index','Orders','orders',['orders.*']],['products.index','Shop','store',['products.*']],['tickets.index','Support','chat',['tickets.*']],['profile','Profile','user',['profile','profile.*']]];
+$mobile = [['dashboard','Home','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*','documents.*']],['orders.index','Orders','orders',['orders.*']],['products.index','Shop','store',['products.*']],['tickets.index','Support','chat',['tickets.*']],['profile','Profile','user',['profile','profile.*']]];
 @endphp
 <style>@if(\App\Support\Site::isLlc())
 body.bg-slate-50{background-color:#f3f1ec !important}
