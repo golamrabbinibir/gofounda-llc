@@ -163,6 +163,36 @@ class OrderController extends Controller
     }
 
     /** Virtual mailbox: the team uploads a scan of mail that arrived at the client's US address. */
+    /** Registered agent + business address: set dates, address text, renewal price; optionally send the renewal bill now. */
+    public function saveServices(Request $r, int $id)
+    {
+        $order = $this->scope($r)->findOrFail($id);
+        abort_unless($order->isLlc(), 404);
+        $d = $r->validate([
+            'started_at' => 'required|date', 'renews_at' => 'required|date|after:started_at',
+            'renewal_price' => 'nullable|numeric|min:0|max:100000', 'address' => 'nullable|string|max:1000',
+            'send_bill' => 'nullable|boolean',
+        ]);
+        $ra = $order->llcServices()->updateOrCreate(['type' => 'registered_agent'], [
+            'user_id' => $order->user_id, 'started_at' => $d['started_at'], 'renews_at' => $d['renews_at'], 'renewal_price' => $d['renewal_price'] ?? null,
+        ]);
+        if (trim((string) ($d['address'] ?? '')) !== '') {
+            // The business address always renews together with the registered agent, so it shares its dates.
+            $order->llcServices()->updateOrCreate(['type' => 'business_address'], [
+                'user_id' => $order->user_id, 'details' => trim($d['address']), 'started_at' => $d['started_at'], 'renews_at' => $d['renews_at'], 'renewal_price' => null,
+            ]);
+        } else {
+            $order->llcServices()->where('type', 'business_address')->delete();
+        }
+        $msg = 'Saved.';
+        if ($r->boolean('send_bill')) {
+            $inv = $ra->fresh()->sendRenewalBill($r->user()->id);
+            $msg = $inv ? 'Saved. Renewal bill '.$inv->invoice_no.' sent to the client.' : 'Saved. No new bill sent (set a renewal price, or one is already open).';
+        }
+
+        return back()->with('status', $msg);
+    }
+
     public function sendMail(Request $r, int $id, NotificationService $n)
     {
         $order = $this->scope($r)->findOrFail($id);

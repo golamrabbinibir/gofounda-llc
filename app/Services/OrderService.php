@@ -235,6 +235,12 @@ class OrderService
             $onlyDownloads = $inv->items->every(fn ($it) => $it->kind === 'download');
             $this->move($order, $onlyDownloads ? 'completed' : 'processing', $user->id, $onlyDownloads ? 'Invoice paid. Your files are ready to download.' : 'Invoice paid. We are working on your order.');
             $inv->update(['status' => 'paid', 'paid_at' => now(), 'order_id' => $order->id]);
+            // A paid renewal bill extends the registered agent AND the business address by one year.
+            if ($inv->llc_service_id && ($svc = \App\Models\LlcService::find($inv->llc_service_id))) {
+                $new = $svc->renews_at->copy()->addYear();
+                \App\Models\LlcService::where('order_id', $svc->order_id)->update(['renews_at' => $new->toDateString()]);
+                \App\Models\ComplianceItem::where('order_id', $svc->order_id)->where('type', 'registered_agent')->where('status', 'upcoming')->update(['due_date' => $new->copy()->subDays(14)->toDateString(), 'last_reminded_days' => null]);
+            }
 
             return $order;
         });

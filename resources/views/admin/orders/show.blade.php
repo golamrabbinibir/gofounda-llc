@@ -42,6 +42,21 @@
 <p class="text-xs text-slate-500 mt-1">Write the delivery details (login info, link, instructions). Saving completes the order and notifies the client.</p>
 <form method="POST" action="{{ route('admin.orders.deliver',$order->id) }}" class="mt-3 space-y-3">@csrf<textarea name="content" rows="5" required class="input" placeholder="Delivery details…">{{ $order->delivery_content }}</textarea><button class="btn-primary btn-brand w-full justify-center">{{ $order->delivery_content ? 'Update delivery' : 'Deliver & complete' }}</button></form></div>
 @endif
+@if($order->isLlc() && ! in_array($order->status, ['cancelled','refunded'], true))
+@php($ra = $order->llcServices->firstWhere('type','registered_agent'))
+@php($ba = $order->llcServices->firstWhere('type','business_address'))
+<div class="card p-5"><h2 class="font-bold">Registered agent &amp; business address</h2>
+<p class="mt-1 text-xs text-slate-500">Yearly services. The business address renews together with the registered agent. The client sees both on My LLC.</p>
+@if($ra)<p class="mt-2 text-sm">Status: <b>{{ ucfirst($ra->state()) }}</b> · renews {{ $ra->renews_at->format('M d, Y') }} ({{ $ra->daysLeft() }} days)@if($ra->openInvoice()) · <a class="text-brand-600 font-semibold" href="{{ route('admin.invoices.show',$ra->openInvoice()) }}">open renewal bill</a>@endif</p>@endif
+<form method="POST" action="{{ route('admin.orders.services',$order->id) }}" class="mt-3 space-y-3">@csrf
+<textarea name="address" rows="3" maxlength="1000" placeholder="Business address (text only). Leave empty if the package has no address." class="input">{{ old('address', $ba->details ?? '') }}</textarea>
+<div class="grid grid-cols-2 gap-3"><label class="text-xs font-semibold text-slate-500">Start date<input type="date" name="started_at" value="{{ old('started_at', optional($ra?->started_at ?? $order->completed_at ?? now())->format('Y-m-d')) }}" required class="input mt-1"></label>
+<label class="text-xs font-semibold text-slate-500">Renewal date<input type="date" name="renews_at" value="{{ old('renews_at', optional($ra?->renews_at ?? ($order->completed_at ?? now())->copy()->addYear())->format('Y-m-d')) }}" required class="input mt-1"></label></div>
+<label class="block text-xs font-semibold text-slate-500">Yearly renewal price (USD)<input type="number" step="0.01" min="0" name="renewal_price" value="{{ old('renewal_price', $ra->renewal_price ?? '') }}" placeholder="e.g. 99" class="input mt-1"></label>
+<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="send_bill" value="1"> Send renewal bill to the client now</label>
+<button class="btn-primary btn-brand w-full justify-center">Save</button></form>
+<p class="mt-2 text-xs text-slate-400">A renewal bill is also sent automatically 30 days before the renewal date (needs a renewal price).</p></div>
+@endif
 @if($order->hasMailbox() && ! in_array($order->status, ['cancelled','refunded'], true))
 <div class="card p-5"><h2 class="font-bold">Premium mailbox</h2>
 <p class="mt-1 text-xs text-slate-500">Add mail that arrived at the client's US address. They are notified and can open the scan in their LLC profile.</p>

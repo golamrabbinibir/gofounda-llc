@@ -182,6 +182,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
         Route::get('/orders/{id}/invoice', [Admin\OrderController::class, 'invoice'])->name('orders.invoice');
         Route::post('/orders/{id}/status', [Admin\OrderController::class, 'status'])->name('orders.status');
         Route::post('/orders/{id}/llc-stage', [Admin\OrderController::class, 'llcStage'])->name('orders.llc-stage');
+        Route::post('/orders/{id}/services', [Admin\OrderController::class, 'saveServices'])->name('orders.services');
         Route::post('/orders/{id}/mailbox', [Admin\OrderController::class, 'sendMail'])->name('orders.mailbox.send');
         Route::get('/orders/{id}/mailbox/{item}/download', [Admin\OrderController::class, 'downloadMail'])->name('orders.mailbox.download');
         Route::post('/orders/{id}/send-document', [Admin\OrderController::class, 'sendDocument'])->name('orders.documents.send');

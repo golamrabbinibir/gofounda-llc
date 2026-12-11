@@ -130,6 +130,8 @@ class DemoService
                 'Filed Articles', 'Statement of the Organizer', 'Operating Agreement', 'EIN Confirmation Letter (CP 575)', 'Banking Resolution',
             ], 'card', 'pi_3QDemoSunrise8k2LmN');
             app(ComplianceService::class)->seedForOrder($done->load('items'));
+            \App\Models\LlcService::updateOrCreate(['order_id' => $done->id, 'type' => 'registered_agent'], ['user_id' => $user->id, 'started_at' => now()->subDays(24)->toDateString(), 'renews_at' => now()->subDays(24)->addYear()->toDateString(), 'renewal_price' => 99]);
+            \App\Models\LlcService::updateOrCreate(['order_id' => $done->id, 'type' => 'business_address'], ['user_id' => $user->id, 'details' => "Sunrise Digital LLC\n30 N Gould St, Suite 4521\nSheridan, WY 82801, USA", 'started_at' => now()->subDays(24)->toDateString(), 'renews_at' => now()->subDays(24)->addYear()->toDateString()]);
             $this->order($user, $starter, 'in_progress', 'Delaware', true, 'Northwind Studio LLC', now()->subDays(3), [], 'crypto', 'a91f3c70be5d2c84e1f6bb0d7c3a49e2f58b1d6c0a7e9f3b2d4c6e8a0b1c2d3e');
             $this->order($user, $premium, 'pending', 'Texas', true, 'Harbor Lane Ventures LLC', now()->subHours(5), [], 'wallet', null, true);
         } catch (\Throwable $e) {

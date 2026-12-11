@@ -13,6 +13,7 @@ class ComplianceService
         if (! $order->isLlc() || ComplianceItem::where('order_id', $order->id)->exists()) {
             return;
         }
+        \App\Models\LlcService::firstOrCreate(['order_id' => $order->id, 'type' => 'registered_agent'], ['user_id' => $order->user_id, 'started_at' => now()->toDateString(), 'renews_at' => now()->addYear()->toDateString()]);
         $base = now();
         $state = $order->items->first()?->state ?? null;
         $label = $state ? ' ('.$state.')' : '';

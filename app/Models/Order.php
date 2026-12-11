@@ -77,6 +77,7 @@ class Order extends Model
     public function items() { return $this->hasMany(OrderItem::class); }
     public function history() { return $this->hasMany(OrderStatusHistory::class)->orderBy('id'); }
     public function responses() { return $this->hasMany(OrderFormResponse::class); }
+    public function llcServices() { return $this->hasMany(LlcService::class); }
     public function mailbox() { return $this->hasMany(MailboxItem::class)->latest('received_at'); }
     public function documents() { return $this->hasMany(OrderDocument::class); }
     public function notes() { return $this->hasMany(OrderNote::class)->latest('id'); }

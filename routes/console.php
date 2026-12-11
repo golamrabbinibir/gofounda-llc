@@ -8,3 +8,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Illuminate\Support\Facades\Schedule::command('compliance:remind')->dailyAt('07:00');
+Illuminate\Support\Facades\Schedule::command('llc:renewal-bills')->dailyAt('07:30');

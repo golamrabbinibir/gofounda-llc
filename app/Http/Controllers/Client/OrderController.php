@@ -258,7 +258,7 @@ class OrderController extends Controller
     {
         $orders = Order::where('user_id', $r->user()->id)
             ->whereNotIn('status', ['cancelled', 'refunded', 'pending', 'payment_processing'])
-            ->with(['items', 'responses', 'documents' => fn ($q) => $q->where('direction', 'team')->whereNotNull('file_path')])
+            ->with(['items', 'responses', 'llcServices', 'documents' => fn ($q) => $q->where('direction', 'team')->whereNotNull('file_path')])
             ->latest()->get();
 
         $companies = [];
@@ -286,7 +286,7 @@ class OrderController extends Controller
             foreach ($o->documents->whereNotIn('id', $used) as $d) {
                 $slots[] = ['title' => $d->title, 'doc' => $d];
             }
-            $companies[] = ['order' => $o, 'name' => $label('preferred llc name') ?: 'Your company', 'state' => $label('state of formation'), 'slots' => $slots];
+            $companies[] = ['order' => $o, 'name' => $label('preferred llc name') ?: 'Your company', 'state' => $label('state of formation'), 'slots' => $slots, 'services' => $o->llcServices->keyBy('type')];
         }
 
         return view('client.documents', ['companies' => $companies]);

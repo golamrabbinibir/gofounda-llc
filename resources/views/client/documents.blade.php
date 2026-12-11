@@ -48,7 +48,36 @@ $desc = function ($t) use ($info) { foreach ($info as [$k,$d]) { if (str_contain
       <span class="text-xs text-white/80 sm:ml-auto">Order #{{ $g['order']->order_no }} · {{ $ready }} of {{ count($g['slots']) }} ready</span>
       @if($g['order']->isLlc())<a href="{{ route('my-llc.show', $g['order']) }}" class="rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-700 hover:bg-white/90">Company details &amp; mailbox →</a>@endif
     </div>
-    <div class="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+    @php($ra = $g['services']['registered_agent'] ?? null)
+    @php($ba = $g['services']['business_address'] ?? null)
+    @if($ra || $ba)
+    <div class="mt-4 grid gap-5 lg:grid-cols-2">
+      @if($ba)
+      <div class="card p-5" x-data="{ copied:false }">
+        <div class="flex items-start justify-between gap-3"><div class="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700"><svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <span class="inline-flex items-center gap-1.5 rounded-full {{ $ba->state()==='expired' ? 'bg-rose-50 text-rose-700' : ($ba->state()==='soon' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700') }} px-2.5 py-1 text-xs font-semibold">{{ $ba->state()==='expired' ? 'Expired' : ($ba->state()==='soon' ? 'Renews soon' : 'Active') }}</span></div>
+        <h3 class="mt-4 font-bold text-slate-900">Business Address</h3>
+        <p class="mt-2 whitespace-pre-line rounded-xl bg-slate-50 p-3 text-sm font-medium text-slate-800" x-ref="addr">{{ $ba->details }}</p>
+        <p class="mt-3 text-xs text-slate-500">Valid {{ $ba->started_at->format('M d, Y') }} to {{ $ba->renews_at->format('M d, Y') }} · renews automatically with your Registered Agent service.</p>
+        <button type="button" @click="navigator.clipboard.writeText($refs.addr.innerText); copied=true; setTimeout(()=>copied=false,1500)" class="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" x-text="copied ? 'Copied' : 'Copy address'">Copy address</button>
+      </div>
+      @endif
+      @if($ra)
+      @php($open = $ra->openInvoice())
+      <div class="card p-5">
+        <div class="flex items-start justify-between gap-3"><div class="grid h-11 w-11 place-items-center rounded-xl bg-brand-50 text-brand-700"><svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 6v6c0 4.4 3.1 7.6 8 9 4.9-1.4 8-4.6 8-9V6l-8-3Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></svg></div>
+        <span class="inline-flex items-center gap-1.5 rounded-full {{ $ra->state()==='expired' ? 'bg-rose-50 text-rose-700' : ($ra->state()==='soon' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700') }} px-2.5 py-1 text-xs font-semibold">{{ $ra->state()==='expired' ? 'Expired' : ($ra->state()==='soon' ? 'Renews soon' : 'Active') }}</span></div>
+        <h3 class="mt-4 font-bold text-slate-900">Registered Agent Service</h3>
+        <p class="mt-1 text-sm text-slate-500">We receive legal and state mail for your company{{ $ba ? ' and keep your business address active' : '' }}. Renews every year.</p>
+        <dl class="mt-3 grid grid-cols-2 gap-3 text-sm"><div><dt class="text-xs text-slate-400">Start date</dt><dd class="font-semibold">{{ $ra->started_at->format('M d, Y') }}</dd></div><div><dt class="text-xs text-slate-400">Renewal date</dt><dd class="font-semibold">{{ $ra->renews_at->format('M d, Y') }} <span class="text-xs font-normal text-slate-400">({{ $ra->daysLeft() >= 0 ? $ra->daysLeft().' days left' : abs($ra->daysLeft()).' days overdue' }})</span></dd></div></dl>
+        @if($open)<a href="{{ route('invoices.show',$open) }}" class="btn-primary mt-4 inline-flex">Pay renewal bill · {{ money($open->total) }}</a>
+        @elseif($ra->state()!=='active')<p class="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Your renewal is coming up. We will send you the renewal bill. Need help? <a href="{{ route('tickets.create') }}" class="font-semibold underline">Contact support</a>.</p>@endif
+      </div>
+      @endif
+    </div>
+    @endif
+    <h3 class="mt-6 text-sm font-bold uppercase tracking-wider text-slate-400">Documents</h3>
+    <div class="mt-3 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
     @foreach($g['slots'] as $slot)
     @php($d = $slot['doc'])
     @php($ext = $d ? strtoupper(pathinfo((string) $d->original_name, PATHINFO_EXTENSION) ?: 'FILE') : '')
