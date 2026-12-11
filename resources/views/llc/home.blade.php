@@ -80,7 +80,7 @@
 
 {{-- packages --}}
 <section id="packages" class="max-w-7xl mx-auto px-4 sm:px-6 mt-16 scroll-mt-16" x-data="{ cur: 'USD' }">
-    <div class="text-center"><h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">LLC packages</h2><p class="mt-1 text-slate-500">Choose a package and pick your state when you order. The state filing fee is paid after you order, as the next step.</p></div>
+    <div class="text-center"><h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">LLC packages</h2><p class="mt-1 text-slate-500">Pick a package, choose your state, and pay once. The state filing fee is added to your total at checkout.</p></div>
     @if($packages->isEmpty())
         <div class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-14 text-center text-slate-500">Packages are coming soon.</div>
     @else
@@ -91,7 +91,7 @@
             <div class="flex flex-wrap gap-x-5 gap-y-1 text-slate-600">
                 @foreach($packages as $p)<span>{{ $p->title }}: <b class="text-slate-900" x-text="(({{ json_encode(config('llc_content.currencies')) }})[cur][0]) + Math.round({{ (float) $p->price }} * ({{ json_encode(config('llc_content.currencies')) }})[cur][1]).toLocaleString()"></b></span>@endforeach
             </div>
-            <span class="w-full text-xs text-slate-400">Estimate only. You always pay in USD from your wallet at the price shown above.</span>
+            <span class="w-full text-xs text-slate-400">Estimate only. You always pay in USD, by account balance, crypto or card.</span>
         </div>
     @endif
 </section>
