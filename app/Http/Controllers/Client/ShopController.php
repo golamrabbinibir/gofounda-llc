@@ -45,7 +45,7 @@ class ShopController extends Controller
 
         $data = $esims->map(fn ($p) => [
             'id' => $p->id, 'title' => str_replace('US eSIM Number - ', '', $p->title), 'short' => $p->short_description, 'features' => $p->features ?? [],
-            'plans' => $p->plans->map(fn ($pl) => ['id' => $pl->id, 'label' => $pl->label, 'price' => (float) $pl->price])->values(),
+            'plans' => $p->plans->map(fn ($pl) => ['id' => $pl->id, 'label' => $pl->label, 'price' => (float) $pl->price, 'months' => max(1, (int) round(((int) $pl->days ?: 30) / 30))])->values(),
         ])->values();
 
         return view('client.shop.esim', ['products' => $data, 'pre' => $pre, 'states' => array_keys(config('llc_states'))]);
