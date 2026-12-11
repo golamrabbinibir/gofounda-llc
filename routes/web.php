@@ -145,7 +145,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/orders/{order}/messages', [Client\OrderController::class, 'message'])->middleware('throttle:30,1,r16')->name('orders.message');
     Route::get('/orders/{order}/documents/{document}/download', [Client\OrderController::class, 'downloadDocument'])->name('orders.documents.download');
     Route::get('/orders/{order}/documents/{document}/view', [Client\OrderController::class, 'viewDocument'])->name('orders.documents.view');
-    Route::get('/documents', [Client\OrderController::class, 'completedDocuments'])->name('documents.index');
+    Route::get('/documents', fn () => redirect()->route('my-llc.index'))->name('documents.index');
     Route::post('/orders/{order}/state-fee', [Client\OrderController::class, 'payStateFee'])->middleware('throttle:10,1,r17')->name('orders.state-fee');
     Route::post('/orders/{order}/info', [Client\OrderController::class, 'submitInfo'])->name('orders.info');
     Route::post('/orders/{order}/documents/{document}', [Client\OrderController::class, 'uploadDocument'])->name('orders.documents.upload');
@@ -154,7 +154,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/invoices/{invoice}', [Client\InvoiceController::class, 'show'])->name('invoices.show');
     Route::post('/invoices/{invoice}/pay', [Client\InvoiceController::class, 'pay'])->middleware('throttle:10,1,r18')->name('invoices.pay');
     Route::get('/mailbox', [Client\LlcController::class, 'mailbox'])->name('mailbox.index');
-    Route::get('/my-llc', [Client\LlcController::class, 'index'])->name('my-llc.index');
+    Route::get('/my-llc', [Client\OrderController::class, 'completedDocuments'])->name('my-llc.index');
     Route::get('/my-llc/{order}', [Client\LlcController::class, 'show'])->name('my-llc.show');
     Route::get('/my-llc/{order}/mail/{item}/download', [Client\LlcController::class, 'mailDownload'])->name('my-llc.mail.download');
     Route::post('/my-llc/{order}/mail/{item}/read', [Client\LlcController::class, 'mailRead'])->name('my-llc.mail.read');

@@ -1,7 +1,6 @@
 @extends('layouts.client')
-@section('title','Completed Documents — '.config('app.name'))
+@section('title','My LLC — '.config('app.name'))
 @section('client')
-@include('client.llc._tabs')
 @php
 $info = [
   ['filed articles','A set of formal documents filed with the Secretary of State to legally create your business entity.'],
@@ -18,15 +17,16 @@ $info = [
 $desc = function ($t) use ($info) { foreach ($info as [$k,$d]) { if (str_contains(strtolower($t), $k)) return $d; } return 'A document prepared and delivered by our team for your company.'; };
 @endphp
 <div class="flex flex-wrap items-end justify-between gap-3">
-  <div><h1 class="text-2xl font-extrabold tracking-tight">Completed Documents</h1>
-  <p class="mt-1 text-sm text-slate-500">Documents our team has prepared and delivered for your company.</p></div>
+  <div><h1 class="text-2xl font-extrabold tracking-tight">My LLC</h1>
+  <p class="mt-1 text-sm text-slate-500">Your companies and the documents our team has prepared for them.</p></div>
 </div>
 
 @if(empty($companies))
 <div class="mt-6 card p-10 text-center">
   <div class="text-4xl">📂</div>
-  <p class="mt-3 font-semibold text-slate-900">No documents yet</p>
-  <p class="mt-1 text-sm text-slate-500">Once you order an LLC, its documents will be listed here. You will see each one as <b>Processing</b> until it is ready.</p>
+  <p class="mt-3 font-semibold text-slate-900">You have no LLC yet</p>
+  <p class="mt-1 text-sm text-slate-500">After you order an LLC package, your company and its documents appear here. Each document shows as <b>Processing</b> until it is ready.</p>
+  <a href="{{ route('llc') }}" class="btn-primary mt-5 inline-flex">See LLC packages</a>
 </div>
 @else
 <div x-data="{ c: '{{ $companies[0]['order']->id }}' }">
@@ -46,6 +46,7 @@ $desc = function ($t) use ($info) { foreach ($info as [$k,$d]) { if (str_contain
       <h2 class="font-bold text-base sm:text-lg">{{ $g['name'] }}</h2>
       @if($g['state'])<span class="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{{ $g['state'] }}</span>@endif
       <span class="text-xs text-white/80 sm:ml-auto">Order #{{ $g['order']->order_no }} · {{ $ready }} of {{ count($g['slots']) }} ready</span>
+      @if($g['order']->isLlc())<a href="{{ route('my-llc.show', $g['order']) }}" class="rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-700 hover:bg-white/90">Company details &amp; mailbox →</a>@endif
     </div>
     <div class="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
     @foreach($g['slots'] as $slot)
