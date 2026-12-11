@@ -12,7 +12,7 @@ $groups = [
 $more = [];
 if (\App\Support\Site::isLlc()) {
     $groups = ['' => [['dashboard','Dashboard','home',['dashboard']],['my-llc.index','My LLC','building',['my-llc.*','documents.*']],['orders.index','Order History','orders',['orders.*']],['compliance.index','Compliance','doc',['compliance.*']],['tickets.index','Support & Chat','chat',['tickets.*']]]];
-    $more = [['llc','Order a service','building',['llc']],['invoices.index','Invoices','doc',['invoices.*']],['referrals.index','Refer & Earn','users',['referrals.*']],['notifications','Notifications','bell',['notifications']],['profile','My Profile','user',['profile','profile.*']]];
+    $more = [['llc','Order a service','building',['llc']],['invoices.index','Invoices','doc',['invoices.*']],['referrals.index','Refer & Earn','users',['referrals.*']]];
 }
 $unread = auth()->user()->unreadNotificationCount();
 if (\App\Support\Site::hasLlc() && \App\Models\Order::mailboxOrdersFor(auth()->id())->isNotEmpty()) {
@@ -57,6 +57,7 @@ body.bg-slate-50{background-color:#f3f1ec !important}
                     <svg class="h-4 w-4 text-slate-400 transition" :class="o && 'rotate-180'" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7"/></svg>
                 </button>
                 <div x-show="o" x-cloak x-transition.opacity class="absolute right-0 mt-2 w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white py-1 shadow-xl">
+                    <a href="{{ route('profile') }}" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">My Profile</a>
                     <a href="{{ route('wallet') }}" class="block px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50">Wallet &amp; Deposits</a>
                     <form method="POST" action="{{ route('logout') }}" class="border-t border-slate-100">@csrf<button class="block w-full px-4 py-2.5 text-left text-sm font-semibold text-rose-600 hover:bg-rose-50">Sign out</button></form>
                 </div>
