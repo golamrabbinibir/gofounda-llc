@@ -18,14 +18,27 @@
     <a href="{{ route('shop.esim') }}" class="btn-primary mt-4 w-full justify-center py-3">Choose your number plan →</a>
   </div>
 
-  @foreach($web as $p)
   <div class="card flex flex-col p-6">
     <div class="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-2xl">🌐</div>
-    <h2 class="mt-4 text-lg font-bold">{{ $p->title }}</h2>
+    <h2 class="mt-4 text-lg font-bold">Business Website</h2>
+    <p class="mt-1 text-sm text-slate-500">A professional website for your business, designed and built by our team. Pick a package below.</p>
+    <p class="mt-4 flex-1 text-sm text-slate-500">3 packages, from <b class="text-slate-900">{{ money($web->min('price')) }}</b>.</p>
+    <a href="#website-packages" class="btn-ghost mt-4 w-full justify-center py-3">See website packages ↓</a>
+  </div>
+</div>
+
+<h2 id="website-packages" class="mt-10 text-xl font-extrabold tracking-tight">Business website packages</h2>
+<p class="mt-1 text-sm text-slate-500">After you order, tell us about your business and what you want on the site. We build it and send it for your approval.</p>
+<div class="mt-5 grid gap-5 lg:grid-cols-3">
+  @foreach($web as $p)
+  <div class="card relative flex flex-col p-6 {{ $p->is_featured ? 'ring-2 ring-brand-500' : '' }}">
+    @if($p->is_featured)<span class="absolute -top-3 left-6 rounded-full bg-brand-700 px-3 py-1 text-xs font-bold text-white">★ Most popular</span>@endif
+    <h3 class="text-lg font-bold">{{ $p->title }}</h3>
     <p class="mt-1 text-sm text-slate-500">{{ $p->short_description }}</p>
-    <ul class="mt-4 flex-1 space-y-1.5 text-sm text-slate-700">@foreach($p->features ?? [] as $f)<li class="flex gap-2"><span class="text-emerald-600">✓</span>{{ $f }}</li>@endforeach</ul>
-    <p class="mt-3 text-sm text-slate-500">Starting at <b class="text-slate-900">{{ money($p->price) }}</b></p>
-    <a href="{{ route('products.show', $p) }}" class="btn-primary mt-4 w-full justify-center py-3">Order website →</a>
+    <p class="mt-4 text-3xl font-extrabold tracking-tight">{{ money($p->price) }}</p>
+    @if($p->processing_time)<p class="text-xs text-slate-400">Delivery: {{ $p->processing_time }}</p>@endif
+    <ul class="mt-4 flex-1 space-y-2 text-sm text-slate-700">@foreach($p->features ?? [] as $f)<li class="flex gap-2"><span class="text-emerald-600">✓</span>{{ $f }}</li>@endforeach</ul>
+    <a href="{{ route('products.show', $p) }}" class="btn-primary mt-5 w-full justify-center py-3">Get started →</a>
   </div>
   @endforeach
 </div>
