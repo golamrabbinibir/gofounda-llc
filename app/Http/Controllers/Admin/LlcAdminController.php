@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ComplianceItem;
 use App\Models\Consultation;
 use App\Models\Order;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 /** Admin: consultation requests + compliance reminders. */
@@ -42,6 +43,52 @@ class LlcAdminController extends Controller
         ComplianceItem::create(['user_id' => $order->user_id, 'order_id' => $order->id] + collect($d)->only(['type', 'title', 'due_date', 'notes'])->all());
 
         return back()->with('status', 'Reminder added. The client will be notified before the due date.');
+    }
+
+    /** Send several reminders to one client at once, with ONE bill (for the lines that have a price) and ONE notification. */
+    public function complianceBulk(Request $r, NotificationService $n)
+    {
+        $d = $r->validate([
+            'order_no' => 'required|max:40', 'send_bill' => 'nullable|boolean', 'message' => 'nullable|max:500',
+            'lines' => 'required|array|min:1|max:15',
+            'lines.*.type' => 'required|in:'.implode(',', array_keys(ComplianceItem::TYPES)),
+            'lines.*.title' => 'required|max:190',
+            'lines.*.due_date' => 'required|date',
+            'lines.*.price' => 'nullable|numeric|min:0|max:100000',
+        ]);
+        $order = Order::with('llcServices')->where('order_no', trim($d['order_no']))->first();
+        if (! $order) {
+            return back()->withInput()->withErrors(['order_no' => 'No order with this number.']);
+        }
+        $user = $order->user;
+        $items = [];
+        foreach ($d['lines'] as $l) {
+            $items[] = ComplianceItem::create(['user_id' => $order->user_id, 'order_id' => $order->id, 'type' => $l['type'], 'title' => $l['title'], 'due_date' => $l['due_date'], 'price' => ((float) ($l['price'] ?? 0)) > 0 ? $l['price'] : null, 'notes' => $d['message'] ?? null]);
+        }
+
+        $invoice = null;
+        $priced = collect($items)->filter(fn ($i) => (float) $i->price > 0);
+        if ($r->boolean('send_bill') && $priced->isNotEmpty()) {
+            $ra = $order->llcServices->firstWhere('type', 'registered_agent');
+            $renewsAgent = $priced->contains(fn ($i) => in_array($i->type, ['registered_agent', 'business_address'], true));
+            $invoice = \App\Models\Invoice::create([
+                'invoice_no' => 'INV-'.now()->format('ymd').'-'.strtoupper(\Illuminate\Support\Str::random(4)),
+                'user_id' => $user->id, 'created_by' => $r->user()->id, 'llc_service_id' => $renewsAgent ? $ra?->id : null,
+                'total' => $priced->sum(fn ($i) => (float) $i->price), 'due_at' => $priced->min('due_date'),
+                'note' => $d['message'] ?? null,
+            ]);
+            foreach ($priced as $i) {
+                $invoice->items()->create(['title' => $i->title, 'price' => $i->price, 'qty' => 1, 'kind' => 'service']);
+                $i->update(['invoice_id' => $invoice->id]);
+            }
+        }
+
+        $list = collect($items)->map(fn ($i) => $i->title.' (due '.$i->due_date->format('M d, Y').')')->implode('; ');
+        $n->notify($user, $invoice ? 'invoice' : 'compliance', $invoice ? 'Renewals and bill '.$invoice->invoice_no : 'New compliance reminders',
+            $list.($invoice ? '. Amount due: '.\App\Support\Money::format($invoice->total).'. Open the bill to pay from your wallet.' : '. See your Compliance page.'),
+            $invoice ? '/invoices/'.$invoice->id : '/compliance');
+
+        return back()->with('status', count($items).' reminder(s) sent to '.$user->email.($invoice ? ' with one bill ('.$invoice->invoice_no.').' : '.'));
     }
 
     public function complianceDone(ComplianceItem $item)

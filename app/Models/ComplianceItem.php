@@ -9,6 +9,7 @@ class ComplianceItem extends Model
     public const TYPES = [
         'annual_report' => 'State annual report',
         'registered_agent' => 'Registered agent renewal',
+        'business_address' => 'Business address renewal',
         'boi' => 'BOI report',
         'tax_filing' => 'Tax filing (e.g. Form 5472)',
         'other' => 'Other',
@@ -20,6 +21,8 @@ class ComplianceItem extends Model
     {
         return ['due_date' => 'date', 'completed_at' => 'datetime'];
     }
+
+    public function invoice() { return $this->belongsTo(Invoice::class); }
 
     public function user() { return $this->belongsTo(User::class); }
 

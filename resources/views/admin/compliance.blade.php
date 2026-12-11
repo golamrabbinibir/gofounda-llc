@@ -3,14 +3,25 @@
 @section('content')
 <x-page-head title="Compliance reminders" sub="Yearly deadlines for LLC clients. They are added automatically when an LLC order is completed, and you can add more. Clients are reminded 30, 7 and 1 day before, and on the due date." />
 
-<form method="POST" action="{{ route('admin.compliance.store') }}" class="card mt-5 grid gap-3 p-5 sm:grid-cols-6">
+<form method="POST" action="{{ route('admin.compliance.bulk') }}" class="card mt-5 space-y-4 p-5" x-data="{ lines: [{type:'registered_agent',title:'Registered agent renewal',due:'',price:''}], types: @js($types), add(){ this.lines.push({type:'annual_report',title:'',due:'',price:''}) } }">
     @csrf
-    <div><label class="label">Order number</label><input name="order_no" value="{{ old('order_no') }}" required class="input"></div>
-    <div><label class="label">Type</label><select name="type" class="input">@foreach($types as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
-    <div class="sm:col-span-2"><label class="label">Title</label><input name="title" value="{{ old('title') }}" required class="input" placeholder="e.g. Wyoming annual report"></div>
-    <div><label class="label">Due date</label><input type="date" name="due_date" value="{{ old('due_date') }}" required class="input"></div>
-    <div class="flex items-end"><button class="btn-primary w-full justify-center">Add</button></div>
-    @if($errors->any())<p class="sm:col-span-6 text-sm text-rose-600">{{ $errors->first() }}</p>@endif
+    <h2 class="font-bold">Send reminders &amp; bill to a client</h2>
+    <p class="-mt-2 text-xs text-slate-500">Add one or more items (for example Registered agent + Business address + Annual report). The client gets ONE notification, sees every item in the Compliance calendar, and gets ONE bill for the items that have a price.</p>
+    <div class="max-w-xs"><label class="label">Order number</label><input name="order_no" value="{{ old('order_no') }}" required class="input"></div>
+    <template x-for="(l, n) in lines" :key="n">
+      <div class="grid gap-3 rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200 sm:grid-cols-12">
+        <div class="sm:col-span-3"><label class="label">Type</label><select :name="`lines[${n}][type]`" x-model="l.type" @change="if(!l.title) l.title = types[l.type]" class="input"><template x-for="(label, k) in types" :key="k"><option :value="k" x-text="label"></option></template></select></div>
+        <div class="sm:col-span-4"><label class="label">Title</label><input :name="`lines[${n}][title]`" x-model="l.title" required maxlength="190" class="input"></div>
+        <div class="sm:col-span-2"><label class="label">Due date</label><input type="date" :name="`lines[${n}][due_date]`" x-model="l.due" required class="input"></div>
+        <div class="sm:col-span-2"><label class="label">Price (USD)</label><input type="number" step="0.01" min="0" :name="`lines[${n}][price]`" x-model="l.price" placeholder="optional" class="input"></div>
+        <div class="flex items-end sm:col-span-1"><button type="button" @click="lines.length > 1 && lines.splice(n,1)" class="btn-ghost w-full justify-center !px-0" title="Remove">✕</button></div>
+      </div>
+    </template>
+    <button type="button" @click="add()" class="text-sm font-semibold text-brand-700">+ Add another item</button>
+    <div><label class="label">Message to client (optional)</label><input name="message" value="{{ old('message') }}" maxlength="500" class="input" placeholder="e.g. Your yearly services are due for renewal."></div>
+    <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="send_bill" value="1" checked> Send ONE bill for the items that have a price</label>
+    @if($errors->any())<p class="text-sm text-rose-600">{{ $errors->first() }}</p>@endif
+    <button class="btn-primary justify-center">Send to client</button>
 </form>
 
 <div class="card mt-5 overflow-x-auto"><table class="min-w-full">

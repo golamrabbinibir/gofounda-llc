@@ -249,6 +249,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
         Route::put('/consultations/{consultation}', [Admin\LlcAdminController::class, 'consultationUpdate'])->name('consultations.update');
         Route::get('/compliance', [Admin\LlcAdminController::class, 'compliance'])->name('compliance.index');
         Route::post('/compliance', [Admin\LlcAdminController::class, 'complianceStore'])->name('compliance.store');
+        Route::post('/compliance/bulk', [Admin\LlcAdminController::class, 'complianceBulk'])->name('compliance.bulk');
         Route::post('/compliance/{item}/done', [Admin\LlcAdminController::class, 'complianceDone'])->name('compliance.done');
         Route::delete('/compliance/{item}', [Admin\LlcAdminController::class, 'complianceDestroy'])->name('compliance.destroy');
 
