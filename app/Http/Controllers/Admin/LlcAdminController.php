@@ -49,26 +49,32 @@ class LlcAdminController extends Controller
     public function complianceBulk(Request $r, NotificationService $n)
     {
         $d = $r->validate([
-            'order_no' => 'required|max:40', 'send_bill' => 'nullable|boolean', 'message' => 'nullable|max:500',
+            'order_no' => 'required|max:40', 'message' => 'nullable|max:500',
             'lines' => 'required|array|min:1|max:15',
             'lines.*.type' => 'required|in:'.implode(',', array_keys(ComplianceItem::TYPES)),
             'lines.*.title' => 'required|max:190',
             'lines.*.due_date' => 'required|date',
             'lines.*.price' => 'nullable|numeric|min:0|max:100000',
+            'lines.*.action' => 'required|in:bill,mark_done,none',
         ]);
         $order = Order::with(['llcServices', 'responses', 'items'])->where('order_no', trim($d['order_no']))->first();
         if (! $order) {
             return back()->withInput()->withErrors(['order_no' => 'No order with this number.']);
         }
+        foreach ($d['lines'] as $l) {
+            if ($l['action'] === 'bill' && ! ((float) ($l['price'] ?? 0) > 0)) {
+                return back()->withInput()->withErrors(['lines' => 'Items set to "Pay bill" need a price.']);
+            }
+        }
         $user = $order->user;
         $items = [];
         foreach ($d['lines'] as $l) {
-            $items[] = ComplianceItem::create(['user_id' => $order->user_id, 'order_id' => $order->id, 'type' => $l['type'], 'title' => $l['title'], 'due_date' => $l['due_date'], 'price' => ((float) ($l['price'] ?? 0)) > 0 ? $l['price'] : null, 'notes' => $d['message'] ?? null]);
+            $items[] = ComplianceItem::create(['user_id' => $order->user_id, 'order_id' => $order->id, 'type' => $l['type'], 'title' => $l['title'], 'due_date' => $l['due_date'], 'action' => $l['action'], 'price' => ((float) ($l['price'] ?? 0)) > 0 ? $l['price'] : null, 'notes' => $d['message'] ?? null]);
         }
 
         $invoice = null;
-        $priced = collect($items)->filter(fn ($i) => (float) $i->price > 0);
-        if ($r->boolean('send_bill') && $priced->isNotEmpty()) {
+        $priced = collect($items)->filter(fn ($i) => $i->action === 'bill' && (float) $i->price > 0);
+        if ($priced->isNotEmpty()) {
             $ra = $order->llcServices->firstWhere('type', 'registered_agent');
             $renewsAgent = $priced->contains(fn ($i) => in_array($i->type, ['registered_agent', 'business_address'], true));
             $invoice = \App\Models\Invoice::create([
