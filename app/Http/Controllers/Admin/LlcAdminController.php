@@ -55,25 +55,25 @@ class LlcAdminController extends Controller
             'lines.*.title' => 'required|max:190',
             'lines.*.due_date' => 'required|date',
             'lines.*.price' => 'nullable|numeric|min:0|max:100000',
-            'lines.*.action' => 'required|in:bill,mark_done,none',
+            'lines.*.allow_pay' => 'nullable|boolean', 'lines.*.allow_mark' => 'nullable|boolean', 'lines.*.review' => 'nullable|boolean',
         ]);
         $order = Order::with(['llcServices', 'responses', 'items'])->where('order_no', trim($d['order_no']))->first();
         if (! $order) {
             return back()->withInput()->withErrors(['order_no' => 'No order with this number.']);
         }
         foreach ($d['lines'] as $l) {
-            if ($l['action'] === 'bill' && ! ((float) ($l['price'] ?? 0) > 0)) {
-                return back()->withInput()->withErrors(['lines' => 'Items set to "Pay bill" need a price.']);
+            if (! empty($l['allow_pay']) && ! ((float) ($l['price'] ?? 0) > 0)) {
+                return back()->withInput()->withErrors(['lines' => 'Items where the client can pay need a price.']);
             }
         }
         $user = $order->user;
         $items = [];
         foreach ($d['lines'] as $l) {
-            $items[] = ComplianceItem::create(['user_id' => $order->user_id, 'order_id' => $order->id, 'type' => $l['type'], 'title' => $l['title'], 'due_date' => $l['due_date'], 'action' => $l['action'], 'price' => ((float) ($l['price'] ?? 0)) > 0 ? $l['price'] : null, 'notes' => $d['message'] ?? null]);
+            $items[] = ComplianceItem::create(['user_id' => $order->user_id, 'order_id' => $order->id, 'type' => $l['type'], 'title' => $l['title'], 'due_date' => $l['due_date'], 'allow_pay' => ! empty($l['allow_pay']), 'allow_mark' => ! empty($l['allow_mark']), 'review' => ! empty($l['review']), 'price' => ((float) ($l['price'] ?? 0)) > 0 ? $l['price'] : null, 'notes' => $d['message'] ?? null]);
         }
 
         $invoice = null;
-        $priced = collect($items)->filter(fn ($i) => $i->action === 'bill' && (float) $i->price > 0);
+        $priced = collect($items)->filter(fn ($i) => $i->allow_pay && (float) $i->price > 0);
         if ($priced->isNotEmpty()) {
             $ra = $order->llcServices->firstWhere('type', 'registered_agent');
             $renewsAgent = $priced->contains(fn ($i) => in_array($i->type, ['registered_agent', 'business_address'], true));
@@ -97,11 +97,14 @@ class LlcAdminController extends Controller
         return back()->with('status', count($items).' reminder(s) sent to '.$user->email.($invoice ? ' with one bill ('.$invoice->invoice_no.').' : '.'));
     }
 
-    public function complianceDone(ComplianceItem $item)
+    public function complianceDone(Request $r, ComplianceItem $item, NotificationService $n)
     {
-        $item->update(['status' => 'done', 'completed_at' => now()]);
+        $r->validate(['file' => 'nullable|file|max:20480|mimes:pdf,jpg,jpeg,png,doc,docx,zip']);
+        $f = $r->file('file');
+        $item->update(['status' => 'done', 'completed_at' => now()] + ($f ? ['file_path' => $f->store('compliance-files'), 'original_name' => $f->getClientOriginalName()] : []));
+        $n->notify($item->user, 'compliance', 'Completed: '.$item->title, ($item->order?->companyName() ?? 'Your LLC').' - '.$item->title.' is done.'.($f ? ' The document is attached on your Compliance page.' : ''), '/compliance');
 
-        return back()->with('status', 'Marked as done.');
+        return back()->with('status', 'Marked as done'.($f ? ' and document sent to the client.' : '.'));
     }
 
     public function complianceDestroy(ComplianceItem $item)

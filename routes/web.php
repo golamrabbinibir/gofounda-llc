@@ -160,7 +160,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/my-llc/{order}/mail/{item}/read', [Client\LlcController::class, 'mailRead'])->name('my-llc.mail.read');
 
     Route::get('/compliance', [Client\GrowthController::class, 'compliance'])->name('compliance.index');
-    Route::post('/compliance/{item}/bill', [Client\GrowthController::class, 'bill'])->middleware('throttle:20,1,r23')->name('compliance.bill');
+    Route::get('/compliance/{item}/file', [Client\GrowthController::class, 'file'])->name('compliance.file');
     Route::post('/compliance/{item}/done', [Client\GrowthController::class, 'done'])->name('compliance.done');
     Route::get('/referrals', [Client\GrowthController::class, 'referrals'])->name('referrals.index');
 

@@ -33,11 +33,14 @@ class ComplianceItem extends Model
         return (int) now()->startOfDay()->diffInDays($this->due_date, false);
     }
 
-    /** overdue | soon | ok | done */
+    /** overdue | soon | ok | processing | done */
     public function state(): string
     {
         if ($this->status === 'done') {
             return 'done';
+        }
+        if ($this->status === 'processing') {
+            return 'processing';
         }
         $d = $this->daysLeft();
 
