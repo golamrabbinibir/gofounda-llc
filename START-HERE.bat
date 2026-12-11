@@ -3,7 +3,7 @@ setlocal
 title GoFounda - Local Setup
 cd /d "%~dp0"
 echo ============================================
-echo  GoFounda (USA LLC & Business Bank)
+echo  GoFounda - USA LLC and Business Bank
 echo ============================================
 
 rem --- find PHP
