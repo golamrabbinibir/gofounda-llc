@@ -28,7 +28,7 @@ class LlcAdminController extends Controller
     public function compliance()
     {
         return view('admin.compliance', [
-            'items' => ComplianceItem::with(['user', 'order'])->orderByRaw("status = 'done'")->orderBy('due_date')->paginate(30),
+            'items' => ComplianceItem::with(['user', 'order.responses', 'order.items'])->orderByRaw("status = 'done'")->orderBy('due_date')->paginate(30),
             'types' => ComplianceItem::TYPES,
         ]);
     }
@@ -56,7 +56,7 @@ class LlcAdminController extends Controller
             'lines.*.due_date' => 'required|date',
             'lines.*.price' => 'nullable|numeric|min:0|max:100000',
         ]);
-        $order = Order::with('llcServices')->where('order_no', trim($d['order_no']))->first();
+        $order = Order::with(['llcServices', 'responses', 'items'])->where('order_no', trim($d['order_no']))->first();
         if (! $order) {
             return back()->withInput()->withErrors(['order_no' => 'No order with this number.']);
         }
@@ -75,15 +75,15 @@ class LlcAdminController extends Controller
                 'invoice_no' => 'INV-'.now()->format('ymd').'-'.strtoupper(\Illuminate\Support\Str::random(4)),
                 'user_id' => $user->id, 'created_by' => $r->user()->id, 'llc_service_id' => $renewsAgent ? $ra?->id : null,
                 'total' => $priced->sum(fn ($i) => (float) $i->price), 'due_at' => $priced->min('due_date'),
-                'note' => $d['message'] ?? null,
+                'note' => 'For '.$order->companyName().(! empty($d['message']) ? ' - '.$d['message'] : ''),
             ]);
             foreach ($priced as $i) {
-                $invoice->items()->create(['title' => $i->title, 'price' => $i->price, 'qty' => 1, 'kind' => 'service']);
+                $invoice->items()->create(['title' => $order->companyName().': '.$i->title, 'price' => $i->price, 'qty' => 1, 'kind' => 'service']);
                 $i->update(['invoice_id' => $invoice->id]);
             }
         }
 
-        $list = collect($items)->map(fn ($i) => $i->title.' (due '.$i->due_date->format('M d, Y').')')->implode('; ');
+        $list = $order->companyName().': '.collect($items)->map(fn ($i) => $i->title.' (due '.$i->due_date->format('M d, Y').')')->implode('; ');
         $n->notify($user, $invoice ? 'invoice' : 'compliance', $invoice ? 'Renewals and bill '.$invoice->invoice_no : 'New compliance reminders',
             $list.($invoice ? '. Amount due: '.\App\Support\Money::format($invoice->total).'. Open the bill to pay from your wallet.' : '. See your Compliance page.'),
             $invoice ? '/invoices/'.$invoice->id : '/compliance');

@@ -8,7 +8,7 @@
     <div class="card flex flex-wrap items-center justify-between gap-3 p-4">
         <div class="min-w-0">
             <p class="font-semibold text-slate-900">{{ $i->title }}</p>
-            <p class="text-xs text-slate-500">{{ \App\Models\ComplianceItem::TYPES[$i->type] ?? $i->type }}@if($i->order) · Order {{ $i->order->order_no }}@endif @if($i->notes) · {{ $i->notes }}@endif</p>
+            <p class="text-xs text-slate-500">{{ \App\Models\ComplianceItem::TYPES[$i->type] ?? $i->type }}@if($i->order) · <b class="text-slate-700">{{ $i->order->companyName() }}</b> · Order {{ $i->order->order_no }}@endif @if($i->notes) · {{ $i->notes }}@endif</p>
         </div>
         <div class="flex items-center gap-3">
             <div class="text-right"><p class="text-sm font-bold">{{ $i->due_date->format('M d, Y') }}</p>

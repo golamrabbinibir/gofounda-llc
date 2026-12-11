@@ -77,6 +77,14 @@ class Order extends Model
     public function items() { return $this->hasMany(OrderItem::class); }
     public function history() { return $this->hasMany(OrderStatusHistory::class)->orderBy('id'); }
     public function responses() { return $this->hasMany(OrderFormResponse::class); }
+    /** The LLC's name as the client typed it (falls back to the package title), so bills and reminders say which company they are for. */
+    public function companyName(): string
+    {
+        $r = $this->responses->first(fn ($x) => strtolower($x->label) === 'preferred llc name');
+
+        return $r?->value ?: ($this->items->first()?->title_snapshot ?: 'Your LLC');
+    }
+
     public function llcServices() { return $this->hasMany(LlcService::class); }
     public function mailbox() { return $this->hasMany(MailboxItem::class)->latest('received_at'); }
     public function documents() { return $this->hasMany(OrderDocument::class); }

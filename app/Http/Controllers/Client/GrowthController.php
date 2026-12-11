@@ -13,7 +13,7 @@ class GrowthController extends Controller
 {
     public function compliance(Request $r)
     {
-        $items = ComplianceItem::with(['order', 'invoice'])->where('user_id', $r->user()->id)->orderByRaw("status = 'done'")->orderBy('due_date')->get();
+        $items = ComplianceItem::with(['order.responses', 'order.items', 'invoice'])->where('user_id', $r->user()->id)->orderByRaw("status = 'done'")->orderBy('due_date')->get();
 
         return view('client.compliance', ['items' => $items]);
     }
@@ -28,16 +28,16 @@ class GrowthController extends Controller
         $svc = $item->order ? $item->order->llcServices()->where('type', 'registered_agent')->first() : null;
         $price = (float) $item->price ?: (in_array($item->type, ['registered_agent', 'business_address'], true) ? (float) ($svc?->renewal_price) : 0.0);
         if ($price <= 0) {
-            $n->notifyAdmins('compliance', 'Bill requested: '.$item->title, $r->user()->name.' wants to pay for "'.$item->title.'" (order '.($item->order?->order_no ?? '-').'). Set a price and send the bill from Compliance Reminders.', '/admin/compliance');
+            $n->notifyAdmins('compliance', 'Bill requested: '.$item->title, $r->user()->name.' wants to pay for "'.$item->title.'" - '.($item->order?->companyName() ?? '').' (order '.($item->order?->order_no ?? '-').'). Set a price and send the bill from Compliance Reminders.', '/admin/compliance');
 
             return back()->with('status', 'Thanks! Our team will send you the bill for this shortly.');
         }
         $inv = \App\Models\Invoice::create([
             'invoice_no' => 'INV-'.now()->format('ymd').'-'.strtoupper(\Illuminate\Support\Str::random(4)),
-            'user_id' => $item->user_id, 'total' => $price, 'due_at' => $item->due_date,
+            'user_id' => $item->user_id, 'note' => 'For '.($item->order?->companyName() ?? 'your LLC'), 'total' => $price, 'due_at' => $item->due_date,
             'llc_service_id' => in_array($item->type, ['registered_agent', 'business_address'], true) ? $svc?->id : null,
         ]);
-        $inv->items()->create(['title' => $item->title, 'price' => $price, 'qty' => 1, 'kind' => 'service']);
+        $inv->items()->create(['title' => ($item->order?->companyName() ?? 'Your LLC').': '.$item->title, 'price' => $price, 'qty' => 1, 'kind' => 'service']);
         $item->update(['invoice_id' => $inv->id, 'price' => $price]);
 
         return redirect()->route('invoices.show', $inv);

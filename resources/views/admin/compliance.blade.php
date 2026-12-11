@@ -30,7 +30,7 @@
     @forelse($items as $i)
         @php($st = $i->state())
         <tr>
-            <td class="td"><p class="font-medium">{{ $i->user?->name }}</p><p class="text-xs text-slate-400">{{ $i->order?->order_no }}</p></td>
+            <td class="td"><p class="font-medium">{{ $i->user?->name }}</p><p class="text-xs text-slate-400">{{ $i->order?->order_no }}@if($i->order) · {{ $i->order->companyName() }}@endif</p></td>
             <td class="td">{{ $i->title }}<p class="text-xs text-slate-400">{{ $types[$i->type] ?? $i->type }}</p></td>
             <td class="td">{{ $i->due_date->format('M d, Y') }}</td>
             <td class="td"><span class="rounded-full px-2.5 py-1 text-[11px] font-bold {{ ['overdue'=>'bg-rose-50 text-rose-600','soon'=>'bg-amber-50 text-amber-600','ok'=>'bg-slate-100 text-slate-500','done'=>'bg-emerald-50 text-emerald-600'][$st] }}">{{ strtoupper($st) }}</span></td>
