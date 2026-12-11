@@ -30,6 +30,19 @@
         @endforeach
       </div>
     </div>
+    <div class="card overflow-x-auto p-5">
+      <h2 class="font-bold">Compare plans</h2>
+      <table class="mt-3 min-w-full text-sm"><thead><tr class="border-b border-slate-100 text-left text-xs uppercase tracking-wider text-slate-400"><th class="py-2 pr-4">What you get</th><th class="py-2 pr-4">Unlimited Text</th><th class="py-2 pr-4">300 Minutes</th><th class="py-2">Unlimited Minutes</th></tr></thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr><td class="py-2 pr-4 font-medium">Text, send and receive</td><td class="pr-4">Unlimited</td><td class="pr-4">Unlimited</td><td>Unlimited</td></tr>
+        <tr><td class="py-2 pr-4 font-medium">Calling minutes</td><td class="pr-4 text-slate-400">Not included</td><td class="pr-4">300</td><td>Unlimited</td></tr>
+        <tr><td class="py-2 pr-4 font-medium">Free calls to 60+ countries</td><td class="pr-4 text-slate-400">No</td><td class="pr-4">Yes, from your 300 minutes</td><td>Yes, up to 1,000 min a month</td></tr>
+        <tr><td class="py-2 pr-4 font-medium">Wi-Fi calling and text</td><td class="pr-4">Text only</td><td class="pr-4">Yes</td><td>Yes</td></tr>
+        <tr><td class="py-2 pr-4 font-medium">Use abroad</td><td class="pr-4">Yes*</td><td class="pr-4">Yes*</td><td>Yes*</td></tr>
+        <tr><td class="py-2 pr-4 font-medium">Renewable</td><td class="pr-4">1 month, 6 months, 1 year</td><td class="pr-4">1 month, 6 months, 1 year</td><td>1 month, 6 months, 1 year</td></tr>
+      </tbody></table>
+      <p class="mt-2 text-xs text-slate-400">*Roaming outside the US needs extra credit.</p>
+    </div>
     <div class="card p-5">
       <h2 class="font-bold">2. How long do you need it?</h2>
       @foreach($products as $x)
