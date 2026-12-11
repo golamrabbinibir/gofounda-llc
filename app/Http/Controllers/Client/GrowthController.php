@@ -13,7 +13,7 @@ class GrowthController extends Controller
 {
     public function compliance(Request $r)
     {
-        $items = ComplianceItem::with('order')->where('user_id', $r->user()->id)->orderByRaw("status = 'done'")->orderBy('due_date')->get();
+        $items = ComplianceItem::with(['order', 'invoice'])->where('user_id', $r->user()->id)->orderByRaw("status = 'done'")->orderBy('due_date')->get();
 
         return view('client.compliance', ['items' => $items]);
     }
