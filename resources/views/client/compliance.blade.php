@@ -15,7 +15,8 @@
                 <p class="text-xs font-semibold {{ ['overdue'=>'text-rose-600','soon'=>'text-amber-600','ok'=>'text-slate-400','done'=>'text-emerald-600'][$st] }}">{{ $st === 'done' ? 'Done' : ($st === 'overdue' ? 'Overdue by '.abs($i->daysLeft()).' day(s)' : $i->daysLeft().' day(s) left') }}</p></div>
             @if($i->invoice && $i->invoice->status === 'unpaid')<a href="{{ route('invoices.show', $i->invoice) }}" class="btn-primary !py-1.5">Pay bill · {{ money($i->price) }}</a>
             @elseif($i->invoice && $i->invoice->status === 'paid')<span class="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700">Paid</span>
-            @elseif($st !== 'done')<form method="POST" action="{{ route('compliance.done', $i) }}">@csrf<button class="btn-ghost !py-1.5">Mark done</button></form>@endif
+            @elseif($st !== 'done')<form method="POST" action="{{ route('compliance.bill', $i) }}">@csrf<button class="btn-primary !py-1.5">Pay</button></form>
+            <form method="POST" action="{{ route('compliance.done', $i) }}">@csrf<button class="btn-ghost !py-1.5">Mark done</button></form>@endif
         </div>
     </div>
 @empty
