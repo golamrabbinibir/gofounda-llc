@@ -10,6 +10,9 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
 <p class="mt-1 text-sm text-slate-500">Choose a package, choose how many months, then tell us which state and ZIP code you want your number from.</p>
 @if($pre['renew'])<p class="mt-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-800">Renewing your number from order <b>{{ $pre['renew'] }}</b>. Your state and ZIP code are filled in below.</p>@endif
 
+@if(count($products) === 0)
+<div class="mt-6 card p-8 text-center"><p class="text-lg font-bold">eSIM packages are not available right now</p><p class="mt-1 text-sm text-slate-500">Please contact support and we will help you order your US number.</p><a href="{{ route('tickets.create') }}" class="btn-primary mt-4 inline-flex">Contact support</a></div>
+@else
 <form id="esimForm" method="POST" action="{{ route('shop.esim.order') }}" class="mt-6 grid gap-6 lg:grid-cols-3">
   @csrf
   @if($pre['renew'])<input type="hidden" name="renew" value="{{ $pre['renew'] }}">@endif
@@ -157,4 +160,5 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
   refresh();
 })();
 </script>
+@endif
 @endsection
