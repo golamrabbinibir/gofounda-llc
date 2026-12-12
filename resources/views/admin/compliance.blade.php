@@ -42,6 +42,14 @@
             <td class="td"><span class="rounded-full px-2.5 py-1 text-[11px] font-bold {{ ['overdue'=>'bg-rose-50 text-rose-600','soon'=>'bg-amber-50 text-amber-600','ok'=>'bg-slate-100 text-slate-500','done'=>'bg-emerald-50 text-emerald-600','processing'=>'bg-sky-50 text-sky-600'][$st] }}">{{ strtoupper($st) }}</span></td>
             <td class="td"><div class="flex justify-end gap-2">
                 @if($st !== 'done')<form method="POST" action="{{ route('admin.compliance.done', $i) }}" enctype="multipart/form-data" class="flex items-center gap-2">@csrf<input type="file" name="file" class="w-40 text-xs" title="Attach a document for the client (optional)"><button class="btn-ghost !py-1.5">Done</button></form>@elseif($i->file_path)<span class="self-center text-xs text-emerald-600">Document sent</span>@endif
+                @if($st !== 'done' && $st !== 'processing')<details class="relative"><summary class="btn-ghost !py-1.5 cursor-pointer list-none">Bill / options</summary>
+                    <form method="POST" action="{{ route('admin.compliance.bill', $i) }}" class="absolute right-0 z-20 mt-2 w-72 space-y-2 rounded-xl bg-white p-4 text-left shadow-xl ring-1 ring-slate-200">@csrf
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="allow_pay" value="1" @checked($i->allow_pay)> <b>Pay</b> option (we bill the client)</label>
+                        <input type="number" step="0.01" min="0" name="price" value="{{ $i->price }}" placeholder="Price (USD)" class="input">
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="allow_mark" value="1" @checked($i->allow_mark)> <b>Mark done</b> option</label>
+                        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="review" value="1" @checked($i->review)> After pay / mark done: <b>Processing</b></label>
+                        <button class="btn-primary w-full justify-center !py-2">Save &amp; send bill</button>
+                    </form></details>@endif
                 <form method="POST" action="{{ route('admin.compliance.destroy', $i) }}" onsubmit="return confirm('Delete this reminder?')">@csrf @method('DELETE')<button class="btn-danger !py-1.5">Delete</button></form>
             </div></td>
         </tr>

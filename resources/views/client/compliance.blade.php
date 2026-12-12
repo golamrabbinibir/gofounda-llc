@@ -17,6 +17,7 @@
             @if($st === 'processing')<span class="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700">Processing</span>
             @elseif($st !== 'done')
                 @if($i->allow_pay && $i->invoice && $i->invoice->status === 'unpaid')<a href="{{ route('invoices.show', $i->invoice) }}" class="btn-primary !py-1.5">Pay bill · {{ money($i->invoice->total) }}</a>@endif
+                @if($i->allow_pay && ! $i->invoice)<span class="text-xs text-slate-400">Our team will send the bill</span>@endif
                 @if($i->allow_mark)<form method="POST" action="{{ route('compliance.done', $i) }}">@csrf<button class="btn-ghost !py-1.5">Mark done</button></form>@endif
             @endif
         </div>

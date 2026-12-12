@@ -97,6 +97,43 @@ class LlcAdminController extends Controller
         return back()->with('status', count($items).' reminder(s) sent to '.$user->email.($invoice ? ' with one bill ('.$invoice->invoice_no.').' : '.'));
     }
 
+    /** Set what the client can do on ONE existing item (Pay / Mark done / Processing) and, if Pay is on, send the bill. */
+    public function complianceBill(Request $r, ComplianceItem $item, NotificationService $n)
+    {
+        $d = $r->validate(['price' => 'nullable|numeric|min:0|max:100000']);
+        $pay = $r->boolean('allow_pay');
+        $price = (float) ($d['price'] ?? 0);
+        if ($pay && $price <= 0) {
+            return back()->withErrors(['price' => 'Enter the price when the client can pay.']);
+        }
+        if ($item->invoice && $item->invoice->status === 'paid') {
+            return back()->withErrors(['price' => 'This item was already paid.']);
+        }
+        $item->update(['allow_pay' => $pay, 'allow_mark' => $r->boolean('allow_mark'), 'review' => $r->boolean('review'), 'price' => $pay ? $price : null]);
+
+        if ($pay) {
+            $order = $item->order;
+            $agent = in_array($item->type, ['registered_agent', 'business_address'], true);
+            $svc = $agent ? $order?->llcServices()->where('type', 'registered_agent')->first() : null;
+            $inv = $item->invoice;
+            if ($inv && $inv->status === 'unpaid') {
+                $inv->update(['total' => $price]);
+                $inv->items()->update(['price' => $price]);
+            } else {
+                $inv = \App\Models\Invoice::create([
+                    'invoice_no' => 'INV-'.now()->format('ymd').'-'.strtoupper(\Illuminate\Support\Str::random(4)),
+                    'user_id' => $item->user_id, 'created_by' => $r->user()->id, 'llc_service_id' => $svc?->id,
+                    'total' => $price, 'due_at' => $item->due_date, 'note' => 'For '.($order?->companyName() ?? 'your LLC'),
+                ]);
+                $inv->items()->create(['title' => ($order?->companyName() ?? 'Your LLC').': '.$item->title, 'price' => $price, 'qty' => 1, 'kind' => 'service']);
+                $item->update(['invoice_id' => $inv->id]);
+                $n->notify($item->user, 'invoice', 'Bill '.$inv->invoice_no, ($order?->companyName() ?? 'Your LLC').' - '.$item->title.' (due '.$item->due_date->format('M d, Y').'). Amount: '.\App\Support\Money::format($price).'. Open Compliance to pay.', '/compliance');
+            }
+        }
+
+        return back()->with('status', 'Saved. The client sees the options on the Compliance page.');
+    }
+
     public function complianceDone(Request $r, ComplianceItem $item, NotificationService $n)
     {
         $r->validate(['file' => 'nullable|file|max:20480|mimes:pdf,jpg,jpeg,png,doc,docx,zip']);

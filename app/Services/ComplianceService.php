@@ -23,7 +23,9 @@ class ComplianceService
             ['tax_filing', 'Federal tax filing check (Form 5472 / 1120 if you have a foreign owner)', $base->copy()->addYear()->startOfYear()->addMonths(3)->addDays(14)],
         ];
         foreach ($rows as [$type, $title, $due]) {
-            ComplianceItem::create(['user_id' => $order->user_id, 'order_id' => $order->id, 'type' => $type, 'title' => $title, 'due_date' => $due->toDateString()]);
+            $agent = $type === 'registered_agent';
+            ComplianceItem::create(['user_id' => $order->user_id, 'order_id' => $order->id, 'type' => $type, 'title' => $title, 'due_date' => $due->toDateString(),
+                'allow_pay' => $type !== 'tax_filing', 'allow_mark' => ! $agent, 'review' => $type === 'annual_report']);
         }
     }
 }
