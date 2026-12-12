@@ -60,7 +60,7 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
         <h3 class="font-bold">How many months?</h3>
         @foreach($products as $x)
         @php($base = collect($x['plans'])->first(fn ($p) => $p['months'] === 1)['price'] ?? null)
-        <fieldset class="mt-4 grid gap-3 sm:grid-cols-3" data-plans-for="{{ $x['id'] }}" @if($selPid !== $x['id']) hidden disabled @endif>
+        <fieldset class="mt-4 grid gap-3 sm:grid-cols-3 @if($selPid !== $x['id']) hidden @endif" data-plans-for="{{ $x['id'] }}" @if($selPid !== $x['id']) hidden disabled @endif>
           @foreach($x['plans'] as $pl)
           @php($save = $base && $pl['months'] > 1 ? round((1 - $pl['price'] / ($base * $pl['months'])) * 100) : 0)
           <label class="cursor-pointer">
@@ -175,7 +175,7 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
     if (!p) return;
     form.querySelectorAll('fieldset[data-plans-for]').forEach(function (fs) {
       var on = fs.getAttribute('data-plans-for') === String(p.id);
-      fs.hidden = !on; fs.disabled = !on;
+      fs.hidden = !on; fs.disabled = !on; fs.classList.toggle('hidden', !on);
     });
     var fs = q('fieldset[data-plans-for="' + p.id + '"]');
     var plan = fs.querySelector('input[name=plan_id]:checked');
@@ -188,7 +188,7 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
     var tax = Math.round((base + fee) * rate) / 100;
     var price = base + fee + tax;
     document.getElementById('sumBase').textContent = plan ? '$' + base.toFixed(2) : '';
-    document.getElementById('rowFee').hidden = fee <= 0;
+    document.getElementById('rowFee').classList.toggle('hidden', fee <= 0);
     document.getElementById('sumFee').textContent = '$' + fee.toFixed(2);
     document.getElementById('taxLbl').textContent = st && rate ? 'Estimated tax (' + st + ' ' + rate + '%)' : 'Estimated tax';
     var tEl = document.getElementById('sumTax');
