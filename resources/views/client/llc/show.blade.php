@@ -57,12 +57,5 @@
     <span><span class="font-bold">📬 Premium Mailbox</span><span class="block text-xs text-slate-500">Mail that arrives at your US address</span></span>
     <span class="flex items-center gap-2 text-sm font-semibold text-brand-700">@if($mbUnread)<span class="rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-bold text-white">{{ $mbUnread }} new</span>@endif Open →</span>
 </a>
-@else
-<div class="card mt-5 p-5 sm:p-6 text-center">
-    <p class="text-3xl">📬</p>
-    <h2 class="mt-1 font-bold text-lg">Premium Mailbox</h2>
-    <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">Get a US address for your company and read all your mail online. Our team scans every letter into your dashboard.</p>
-    <a href="{{ route('category', 'us-address-services') }}" class="btn-primary mt-4 inline-flex">Get a US address &amp; mailbox</a>
-</div>
 @endif
 @endsection

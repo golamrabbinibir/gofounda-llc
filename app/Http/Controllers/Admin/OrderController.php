@@ -187,6 +187,12 @@ class OrderController extends Controller
             'title' => $d['title'], 'requested_by' => $r->user()->id, 'direction' => 'team', 'status' => 'approved',
             'file_path' => $f->store('order-documents'), 'original_name' => $f->getClientOriginalName(), 'uploaded_at' => now(),
         ]);
+        if ($r->boolean('needs_signature')) {
+            $order->documents()->create(['title' => 'Signed copy: '.$d['title'], 'requested_by' => $r->user()->id]);
+            $n->notify($order->user, 'document', 'Please sign: '.$d['title'], 'Download the file, sign it and upload the signed copy. Open My LLC to do it.', '/my-llc');
+
+            return back()->with('status', 'File sent. The client was asked to sign it and upload it back.');
+        }
         $n->notify($order->user, 'document', 'New file for order '.$order->order_no, $d['title'], '/orders/'.$order->id, template: 'file_delivered', vars: ['order_no' => $order->order_no, 'document' => $d['title']]);
 
         return back()->with('status', 'File sent to the client.');

@@ -285,6 +285,7 @@ class OrderController extends Controller
             ->with(['items', 'responses', 'llcServices', 'documents' => fn ($q) => $q->where('direction', 'team')->whereNotNull('file_path')])
             ->latest()->get();
 
+        $todo = OrderDocument::whereIn('order_id', $orders->pluck('id'))->where('direction', '!=', 'team')->whereIn('status', ['requested', 'rejected'])->get()->groupBy('order_id');
         $companies = [];
         foreach ($orders as $o) {
             $hasDocs = $o->documents->isNotEmpty();
@@ -310,7 +311,7 @@ class OrderController extends Controller
             foreach ($o->documents->whereNotIn('id', $used) as $d) {
                 $slots[] = ['title' => $d->title, 'doc' => $d];
             }
-            $companies[] = ['order' => $o, 'name' => $label('preferred llc name') ?: 'Your company', 'state' => $label('state of formation'), 'slots' => $slots, 'services' => $o->llcServices->keyBy('type')];
+            $companies[] = ['order' => $o, 'name' => $label('preferred llc name') ?: 'Your company', 'state' => $label('state of formation'), 'slots' => $slots, 'services' => $o->llcServices->keyBy('type'), 'todo' => $todo->get($o->id, collect())];
         }
 
         return view('client.documents', ['companies' => $companies]);

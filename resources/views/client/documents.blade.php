@@ -48,6 +48,21 @@ $desc = function ($t) use ($info) { foreach ($info as [$k,$d]) { if (str_contain
       <span class="text-xs text-white/80 sm:ml-auto">Order #{{ $g['order']->order_no }} · {{ $ready }} of {{ count($g['slots']) }} ready</span>
       @if($g['order']->isLlc())<a href="{{ route('my-llc.show', $g['order']) }}" class="rounded-full bg-white px-3 py-1 text-xs font-bold text-brand-700 hover:bg-white/90">Company details &amp; mailbox →</a>@endif
     </div>
+    @if($g['todo']->count())
+    <div class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50 p-5">
+      <h3 class="font-bold text-amber-900">Action needed ({{ $g['todo']->count() }})</h3>
+      <p class="text-xs text-amber-900/70">Please send us these. If a form needs your signature, download it from the list below, sign it, then upload the signed copy here.</p>
+      <div class="mt-3 space-y-3">
+        @foreach($g['todo'] as $t)
+        <form method="POST" action="{{ route('orders.documents.upload', [$g['order'], $t]) }}" enctype="multipart/form-data" class="rounded-xl bg-white p-3 sm:flex sm:items-center sm:gap-3">@csrf
+          <div class="min-w-0 flex-1"><p class="text-sm font-semibold text-slate-900">{{ $t->title }}</p>@if($t->status === 'rejected')<p class="text-xs font-semibold text-rose-600">Please upload again. Our team could not accept the last file.</p>@endif</div>
+          <input type="file" name="file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="input !py-1.5 mt-2 sm:mt-0 sm:w-64">
+          <button class="btn-primary !py-2 mt-2 sm:mt-0">Upload</button>
+        </form>
+        @endforeach
+      </div>
+    </div>
+    @endif
     @php($ra = $g['services']['registered_agent'] ?? null)
     @php($ba = $g['services']['business_address'] ?? null)
     @if($ra || $ba)
