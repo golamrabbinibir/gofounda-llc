@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Services\CheckoutService;
+use App\Services\WalletService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -48,7 +50,11 @@ class ShopController extends Controller
             'plans' => $p->plans->map(fn ($pl) => ['id' => $pl->id, 'label' => $pl->label, 'price' => (float) $pl->price, 'months' => max(1, (int) round(((int) $pl->days ?: 30) / 30))])->values(),
         ])->values();
 
-        return view('client.shop.esim', ['products' => $data, 'pre' => $pre, 'states' => array_keys(config('llc_states'))]);
+        return view('client.shop.esim', [
+            'products' => $data, 'pre' => $pre, 'states' => array_keys(config('llc_states')),
+            'balance' => (float) app(WalletService::class)->walletFor($r->user())->balance,
+            'card' => PaymentMethod::where('is_active', true)->where('driver', 'stripe')->exists(),
+        ]);
     }
 
     public function esimOrder(Request $r)
@@ -59,6 +65,7 @@ class ShopController extends Controller
             'state' => ['required', 'string', 'in:'.implode(',', array_keys(config('llc_states')))],
             'zip' => ['required', 'regex:/^\d{5}(-\d{4})?$/'],
             'renew' => ['nullable', 'string', 'max:40'],
+            'method' => ['required', 'in:wallet,card,more'],
         ], ['zip.regex' => 'Enter a valid US ZIP code (5 digits, for example 90210).']);
 
         $p = $esims->firstWhere('id', (int) $d['product_id']);
@@ -85,6 +92,13 @@ class ShopController extends Controller
         }
         session(['pay_intent' => $intent]);
 
-        return redirect()->route('pay');
+        // "Pay now": go straight to the chosen payment. "more" opens the full payment page (crypto etc.).
+        if ($d['method'] === 'more') {
+            return redirect()->route('pay');
+        }
+
+        $r->merge(['method' => $d['method']]);
+
+        return app()->call([app(PayController::class), 'submit'], ['r' => $r]);
     }
 }

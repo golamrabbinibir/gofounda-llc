@@ -71,6 +71,23 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
       <p class="mt-2 text-xs text-slate-400">We will try to give you a number from this state and ZIP code area. If it is not available our team will contact you.</p>
     </section>
 
+    {{-- STEP 4: pay --}}
+    <section class="card p-5 sm:p-6">
+      <div class="flex items-center gap-3"><span class="grid h-7 w-7 place-items-center rounded-full bg-brand-700 text-sm font-bold text-white">4</span><h2 class="text-lg font-bold">Pay with</h2></div>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <label class="cursor-pointer"><input type="radio" name="method" value="wallet" class="peer sr-only" @checked(old('method', 'wallet') === 'wallet')>
+          <div class="rounded-2xl border-2 border-slate-200 bg-white p-4 transition hover:border-slate-300 peer-checked:border-brand-600 peer-checked:bg-brand-50/60 peer-checked:shadow-md">
+            <b class="text-slate-900">Account balance</b><p class="mt-1 text-sm text-slate-500">Your balance: <b class="text-slate-900">${{ number_format($balance, 2) }}</b></p>
+            <p id="lowBalance" class="mt-1 hidden text-xs font-semibold text-rose-600">Not enough balance for this plan. Contact support to add balance, or pay by card.</p></div></label>
+        @if($card)
+        <label class="cursor-pointer"><input type="radio" name="method" value="card" class="peer sr-only" @checked(old('method') === 'card')>
+          <div class="rounded-2xl border-2 border-slate-200 bg-white p-4 transition hover:border-slate-300 peer-checked:border-brand-600 peer-checked:bg-brand-50/60 peer-checked:shadow-md">
+            <b class="text-slate-900">Card (Stripe)</b><p class="mt-1 text-sm text-slate-500">Pay securely by credit or debit card.</p></div></label>
+        @endif
+      </div>
+      <p class="mt-3 text-xs text-slate-400">Want to pay by crypto? <button type="submit" name="method" value="more" formnovalidate class="font-semibold text-brand-700 underline">Open all payment options</button></p>
+    </section>
+
     {{-- Compare --}}
     <section class="card overflow-x-auto p-5 sm:p-6">
       <h2 class="text-lg font-bold">Compare packages</h2>
@@ -95,7 +112,7 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
       <p id="sumPlan" class="text-sm text-slate-500"></p>
       <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4"><span class="text-sm text-slate-500">Total</span><b id="sumTotal" class="text-3xl tracking-tight"></b></div>
       @if($errors->any())<p class="mt-3 rounded-lg bg-rose-50 p-2.5 text-sm text-rose-700">{{ $errors->first() }}</p>@endif
-      <button class="btn-primary mt-4 w-full justify-center py-3">Continue to payment</button>
+      <button id="payBtn" class="btn-primary mt-4 w-full justify-center py-3">Pay now</button>
       <div class="mt-5 border-t border-slate-100 pt-4"><p class="text-sm font-bold">What you get</p><ul id="sumFeatures" class="mt-2 space-y-1.5 text-sm text-slate-700"></ul></div>
       <div class="mt-4 border-t border-slate-100 pt-4"><p class="text-sm font-bold">What happens next</p>
         <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600"><li>You pay. Your order shows <b>Processing</b>.</li><li>We prepare your number and approve the order.</li><li>Your eSIM details (QR code and activation code) appear on your order page.</li></ol></div>
@@ -124,7 +141,10 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
     if (!plan) { plan = fs.querySelector('input[name=plan_id]'); if (plan) plan.checked = true; }
     document.getElementById('sumTitle').textContent = 'US eSIM Number - ' + p.title;
     document.getElementById('sumPlan').textContent = plan ? plan.getAttribute('data-label') : '';
-    document.getElementById('sumTotal').textContent = plan ? '$' + parseFloat(plan.getAttribute('data-price')).toFixed(2) : '';
+    var price = plan ? parseFloat(plan.getAttribute('data-price')) : 0;
+    document.getElementById('sumTotal').textContent = plan ? '$' + price.toFixed(2) : '';
+    document.getElementById('payBtn').textContent = plan ? 'Pay now · $' + price.toFixed(2) : 'Pay now';
+    document.getElementById('lowBalance').classList.toggle('hidden', price <= {{ (float) $balance }});
     var ul = document.getElementById('sumFeatures'); ul.innerHTML = '';
     p.features.forEach(function (f) {
       var li = document.createElement('li'); li.className = 'flex gap-2';
