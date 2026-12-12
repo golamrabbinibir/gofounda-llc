@@ -46,6 +46,7 @@ class RenewEsims extends Command
                 'label' => $plan->label.' · ZIP '.optional($o->responses->firstWhere('label', 'ZIP code'))->value.' · '.optional($o->responses->firstWhere('label', 'State'))->value,
                 'state' => null, 'qty' => 1, 'addons' => [], 'form' => [], 'coupon' => null, 'plan_id' => $plan->id,
                 'extra' => array_filter(['State' => optional($o->responses->firstWhere('label', 'State'))->value, 'ZIP code' => optional($o->responses->firstWhere('label', 'ZIP code'))->value, 'Renewal of' => $o->order_no]),
+                'surcharges' => \App\Support\EsimPricing::surcharges(optional($o->responses->firstWhere('label', 'State'))->value, (float) $plan->price, false),
                 'auto_renew' => true, 'renew_via' => 'wallet',
             ];
             try {

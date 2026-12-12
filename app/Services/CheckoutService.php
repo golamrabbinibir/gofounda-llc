@@ -33,7 +33,7 @@ class CheckoutService
         $plan = $p->hasPlans() && ! empty($intent['plan_id']) ? $p->plans()->whereKey($intent['plan_id'])->first() : null;
         $addons = $p->addons()->whereIn('id', $intent['addons'] ?? [])->get();
         $unit = Money::toCents($plan ? $plan->price : $p->price);
-        $base = ($unit + $addons->sum(fn ($a) => Money::toCents($a->price))) * $qty;
+        $base = ($unit + $addons->sum(fn ($a) => Money::toCents($a->price))) * $qty + collect($intent['surcharges'] ?? [])->sum(fn ($x) => Money::toCents($x['price']));
         $off = 0;
         if (! empty($intent['coupon'])) {
             [, $off] = app(CouponService::class)->check($intent['coupon'], $user, $base, false, $p->id);
@@ -53,7 +53,7 @@ class CheckoutService
     public function place(User $user, array $intent, string $idemKey, string $via = 'wallet', ?string $ref = null): Order
     {
         $p = Product::findOrFail($intent['product_id']);
-        $order = $this->orders->checkoutWithWallet($user, $p, $intent['addons'] ?? [], $intent['form'] ?? [], $idemKey, $intent['state'] ?? null, (int) ($intent['qty'] ?? 1), $intent['coupon'] ?? null, ! empty($intent['plan_id']) ? (int) $intent['plan_id'] : null, true);
+        $order = $this->orders->checkoutWithWallet($user, $p, $intent['addons'] ?? [], $intent['form'] ?? [], $idemKey, $intent['state'] ?? null, (int) ($intent['qty'] ?? 1), $intent['coupon'] ?? null, ! empty($intent['plan_id']) ? (int) $intent['plan_id'] : null, true, $intent['surcharges'] ?? []);
         $created = $order->wasRecentlyCreated;
         $order->load('items');
         if ($order->hasStateFeeDue()) {

@@ -7,7 +7,7 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
 @endphp
 <a href="{{ route('shop.index') }}" class="text-sm font-semibold text-brand-700">← Shop</a>
 <h1 class="mt-2 text-2xl font-extrabold tracking-tight">US Mobile Number (eSIM)</h1>
-<p class="mt-1 text-sm text-slate-500">Pick a package, choose the months and your state, then pay. It takes about a minute.</p>
+<p class="mt-1 text-sm text-slate-500">Pick a package, choose the months and your state, then pay. A one-time number fee and your state tax are added. It takes about a minute.</p>
 @if($pre['renew'])<p class="mt-3 rounded-xl bg-sky-50 p-3 text-sm text-sky-800">Renewing your number from order <b>{{ $pre['renew'] }}</b>. Your state and ZIP code are filled in below.</p>@endif
 
 @if(count($products) === 0)
@@ -142,7 +142,13 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
       <p id="sumTitle" class="mt-3 font-semibold text-slate-900"></p>
       <p id="sumPlan" class="text-sm text-slate-500"></p>
       <p id="sumWhere" class="text-sm text-slate-500"></p>
-      <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4"><span class="text-sm text-slate-500">Total</span><b id="sumTotal" class="text-3xl tracking-tight"></b></div>
+      <div class="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-sm">
+        <div class="flex justify-between"><span class="text-slate-500">Plan</span><b id="sumBase"></b></div>
+        <div id="rowFee" class="flex justify-between"><span class="text-slate-500">One-time number fee</span><b id="sumFee"></b></div>
+        <div class="flex justify-between"><span id="taxLbl" class="text-slate-500">Estimated tax</span><b id="sumTax" class="text-slate-400">Choose a state</b></div>
+      </div>
+      <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-4"><span class="text-sm text-slate-500">Total</span><b id="sumTotal" class="text-3xl tracking-tight"></b></div>
+      <p class="mt-1 text-[11px] leading-snug text-slate-400">Tax is an estimate for your state. The exact amount depends on your location.</p>
       <div class="mt-5 border-t border-slate-100 pt-4"><p class="text-sm font-bold">What you get</p><ul id="sumFeatures" class="mt-2 space-y-1.5 text-sm text-slate-700"></ul></div>
       <div class="mt-4 border-t border-slate-100 pt-4"><p class="text-sm font-bold">What happens next</p>
         <ol class="mt-2 list-decimal space-y-1 pl-5 text-sm text-slate-600"><li>You pay. Your order shows <b>Processing</b>.</li><li>We prepare your number and approve the order.</li><li>Your eSIM details (QR code and activation code) appear on your order page.</li></ol></div>
@@ -154,6 +160,8 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
 <script>
 (function () {
   var products = @json($products);
+  var taxes = @json($taxes);
+  var fee = {{ (float) $fee }};
   var form = document.getElementById('esimForm');
   var page = 1;
   function q(s) { return form.querySelector(s); }
@@ -174,11 +182,21 @@ $selPlan = (int) old('plan_id', $pre['plan'] ?? 0);
     if (!plan) { plan = fs.querySelector('input[name=plan_id]'); if (plan) plan.checked = true; }
     document.getElementById('sumTitle').textContent = 'US eSIM Number - ' + p.title;
     document.getElementById('sumPlan').textContent = plan ? plan.getAttribute('data-label') : '';
-    var price = plan ? parseFloat(plan.getAttribute('data-price')) : 0;
+    var base = plan ? parseFloat(plan.getAttribute('data-price')) : 0;
+    var st = q('[name=state]').value, zp = q('[name=zip]').value.trim();
+    var rate = taxes[st] || 0;
+    var tax = Math.round((base + fee) * rate) / 100;
+    var price = base + fee + tax;
+    document.getElementById('sumBase').textContent = plan ? '$' + base.toFixed(2) : '';
+    document.getElementById('rowFee').hidden = fee <= 0;
+    document.getElementById('sumFee').textContent = '$' + fee.toFixed(2);
+    document.getElementById('taxLbl').textContent = st && rate ? 'Estimated tax (' + st + ' ' + rate + '%)' : 'Estimated tax';
+    var tEl = document.getElementById('sumTax');
+    tEl.textContent = st ? '$' + tax.toFixed(2) : 'Choose a state';
+    tEl.className = st ? '' : 'text-slate-400';
     document.getElementById('sumTotal').textContent = plan ? '$' + price.toFixed(2) : '';
     document.getElementById('payBtn').textContent = plan ? 'Pay now · $' + price.toFixed(2) : 'Pay now';
     document.getElementById('lowBalance').classList.toggle('hidden', price <= {{ (float) $balance }});
-    var st = q('[name=state]').value, zp = q('[name=zip]').value.trim();
     document.getElementById('sumWhere').textContent = (st || zp) ? ((st || '') + (zp ? ' · ZIP ' + zp : '')) : '';
     var ul = document.getElementById('sumFeatures'); ul.innerHTML = '';
     p.features.forEach(function (f) {

@@ -8,6 +8,7 @@ use App\Models\PaymentMethod;
 use App\Models\Product;
 use App\Services\CheckoutService;
 use App\Services\WalletService;
+use App\Support\EsimPricing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -51,7 +52,8 @@ class ShopController extends Controller
         ])->values();
 
         return view('client.shop.esim', [
-            'products' => $data, 'pre' => $pre, 'states' => array_keys(config('llc_states')),
+            'products' => $data, 'pre' => $pre, 'fee' => $pre['renew'] ? 0.0 : (float) config('esim.number_fee', 0), 'taxes' => config('esim.tax'),
+            'pre2' => null, 'states' => array_keys(config('llc_states')),
             'balance' => (float) app(WalletService::class)->walletFor($r->user())->balance,
             'card' => PaymentMethod::where('is_active', true)->where('driver', 'stripe')->exists(),
         ]);
@@ -86,6 +88,7 @@ class ShopController extends Controller
             'extra' => array_filter(['State' => $d['state'], 'ZIP code' => $d['zip'], 'Renewal of' => $renewOf]),
             'back' => route('shop.esim'),
             // Auto-renew only for account balance or card; the client can switch it off any time from the order page.
+            'surcharges' => EsimPricing::surcharges($d['state'], (float) $plan->price, $renewOf === null),
             'auto_renew' => $r->boolean('auto_renew') && in_array($d['method'], ['wallet', 'card'], true),
             'renew_via' => $d['method'],
         ];

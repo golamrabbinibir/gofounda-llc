@@ -38,10 +38,10 @@ class OrderService
      * @param array<int> $addonIds
      * @param array<string,string> $formData  field name => value
      */
-    public function checkoutWithWallet(User $user, Product $product, array $addonIds, array $formData, string $idemKey, ?string $state = null, int $qty = 1, ?string $couponCode = null, ?int $planId = null, bool $quiet = false): Order
+    public function checkoutWithWallet(User $user, Product $product, array $addonIds, array $formData, string $idemKey, ?string $state = null, int $qty = 1, ?string $couponCode = null, ?int $planId = null, bool $quiet = false, array $surcharges = []): Order
     {
         $qty = max(1, min(20, $qty));
-        $order = DB::transaction(function () use ($user, $product, $addonIds, $formData, $idemKey, $state, $qty, $couponCode, $planId) {
+        $order = DB::transaction(function () use ($user, $product, $addonIds, $formData, $idemKey, $state, $qty, $couponCode, $planId, $surcharges) {
             if ($dup = Order::where('idempotency_key', $idemKey)->where('user_id', $user->id)->first()) {
                 return $dup; // double-submit protection
             }
@@ -82,7 +82,7 @@ class OrderService
                 }
             }
             $unitPrice = $plan ? $plan->price : $product->price;
-            $baseCents = (Money::toCents($unitPrice) + $addons->sum(fn ($a) => Money::toCents($a->price))) * $qty;
+            $baseCents = (Money::toCents($unitPrice) + $addons->sum(fn ($a) => Money::toCents($a->price))) * $qty + collect($surcharges)->sum(fn ($x) => Money::toCents($x['price']));
             $subtotalCents = $baseCents; // the state filing fee is paid after the order is placed
             $coupon = null;
             $discountCents = 0;
@@ -120,7 +120,7 @@ class OrderService
                 'state' => $product->ask_state ? $state : null,
                 'state_fee' => $stateFee,
                 'state_fee_paid_at' => $stateFee > 0 ? null : now(),
-                'addons' => $addons->map(fn ($a) => ['title' => $a->title, 'price' => $a->price])->all(),
+                'addons' => $addons->map(fn ($a) => ['title' => $a->title, 'price' => $a->price])->concat(collect($surcharges)->map(fn ($x) => ['title' => $x['title'], 'price' => $x['price']]))->all(),
             ]);
 
             foreach ($product->orderFormFields() as $field) {
