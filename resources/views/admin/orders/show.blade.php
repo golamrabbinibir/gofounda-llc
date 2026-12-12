@@ -37,6 +37,18 @@
 <button type="button" disabled class="btn-primary mt-2 w-full cursor-not-allowed justify-center opacity-50">Approve &amp; deliver from stock</button>
 @endif
 </div>
+@elseif($order->items->contains(fn ($i) => $i->product?->category?->slug === 'shop-esim'))
+<div class="card p-5"><h2 class="font-bold">Approve &amp; send SIM details</h2>
+<p class="text-xs text-slate-500 mt-1">Fill the number and activation details (or upload the QR image). Saving completes the order. The client then sees the number, QR code and details.</p>
+@if($errors->any())<p class="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{{ $errors->first() }}</p>@endif
+<form method="POST" action="{{ route('admin.orders.deliver-esim',$order->id) }}" enctype="multipart/form-data" class="mt-3 space-y-3">@csrf
+<div><label class="label">Phone number</label><input name="esim_number" value="{{ old('esim_number', $order->esim_number) }}" required class="input" placeholder="+1 555 123 4567"></div>
+<div><label class="label">SM-DP+ address</label><input name="smdp" value="{{ old('smdp') }}" class="input" placeholder="smdp.example.com"></div>
+<div><label class="label">Activation code</label><input name="code" value="{{ old('code') }}" class="input"></div>
+<div><label class="label">or full LPA string (optional)</label><input name="lpa" value="{{ old('lpa') }}" class="input" placeholder="LPA:1$smdp.example.com$CODE"></div>
+<div><label class="label">QR image (optional, if you have it from the carrier)</label><input type="file" name="qr" accept="image/*" class="input !py-1.5"></div>
+<div><label class="label">Notes for the client (optional)</label><textarea name="notes" rows="3" class="input"></textarea></div>
+<button class="btn-primary btn-brand w-full justify-center">{{ $order->status === 'completed' ? 'Update SIM details' : 'Approve & send to client' }}</button></form></div>
 @else
 <div class="card p-5"><h2 class="font-bold">Deliver order</h2>
 <p class="text-xs text-slate-500 mt-1">Write the delivery details (login info, link, instructions). Saving completes the order and notifies the client.</p>

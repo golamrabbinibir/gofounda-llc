@@ -99,6 +99,36 @@ class OrderController extends Controller
         return back()->with('status', 'Delivered. The order is completed and the client was notified.');
     }
 
+    /** eSIM order: phone number + activation details + optional QR image. Saving completes the order. */
+    public function deliverEsim(Request $r, int $id, OrderService $svc)
+    {
+        $order = $this->scope($r)->findOrFail($id);
+        $d = $r->validate([
+            'esim_number' => 'required|string|max:40', 'smdp' => 'nullable|string|max:200', 'code' => 'nullable|string|max:200',
+            'lpa' => 'nullable|string|max:400', 'notes' => 'nullable|string|max:4000', 'qr' => 'nullable|image|max:4096',
+        ]);
+        $lpa = trim((string) ($d['lpa'] ?? ''));
+        if ($lpa === '' && ! empty($d['smdp'])) {
+            $lpa = 'LPA:1$'.trim($d['smdp']).'$'.trim((string) ($d['code'] ?? ''));
+        }
+        if ($lpa === '' && ! $r->hasFile('qr') && ! $order->delivery_qr) {
+            return back()->withErrors(['lpa' => 'Add the activation details (SM-DP+ address and code) or upload the QR image.'])->withInput();
+        }
+        if ($r->hasFile('qr')) {
+            $order->delivery_qr = $r->file('qr')->store('esim-qr');
+        }
+        $order->esim_number = $d['esim_number'];
+        $order->save();
+        $content = trim($lpa."\n\n".trim((string) ($d['notes'] ?? '')));
+        try {
+            $svc->deliver($order, $content !== '' ? $content : 'Scan the QR code to install your eSIM.', $r->user());
+        } catch (\DomainException $e) {
+            return back()->withErrors(['status' => $e->getMessage()]);
+        }
+
+        return back()->with('status', 'Approved. The client can now see the number, QR code and details.');
+    }
+
     public function approveStock(Request $r, int $id, OrderService $svc)
     {
         $order = $this->scope($r)->findOrFail($id);

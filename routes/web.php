@@ -145,6 +145,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/checkout/{product}', [Client\OrderController::class, 'checkout'])->middleware('throttle:20,1,r15')->name('checkout');
     Route::get('/orders', [Client\OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [Client\OrderController::class, 'show'])->name('orders.show');
+    Route::get('/orders/{order}/qr', [Client\OrderController::class, 'qr'])->name('orders.qr');
     Route::post('/orders/{order}/auto-renew', [Client\OrderController::class, 'autoRenew'])->name('orders.autorenew');
     Route::get('/orders/{order}/receipt', [Client\OrderController::class, 'receipt'])->name('orders.receipt');
     Route::post('/orders/{order}/messages', [Client\OrderController::class, 'message'])->middleware('throttle:30,1,r16')->name('orders.message');
@@ -194,6 +195,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
         Route::post('/orders/{id}/send-document', [Admin\OrderController::class, 'sendDocument'])->name('orders.documents.send');
         Route::post('/orders/{id}/approve-stock', [Admin\OrderController::class, 'approveStock'])->name('orders.approve-stock');
         Route::post('/orders/{id}/deliver', [Admin\OrderController::class, 'deliver'])->name('orders.deliver');
+        Route::post('/orders/{id}/deliver-esim', [Admin\OrderController::class, 'deliverEsim'])->name('orders.deliver-esim');
         Route::post('/orders/{id}/notes', [Admin\OrderController::class, 'note'])->name('orders.note');
         Route::post('/orders/{id}/documents', [Admin\OrderController::class, 'requestDocument'])->name('orders.documents.request');
         Route::post('/orders/{id}/documents/{document}/review', [Admin\OrderController::class, 'reviewDocument'])->name('orders.documents.review');

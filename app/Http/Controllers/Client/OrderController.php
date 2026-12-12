@@ -162,6 +162,14 @@ class OrderController extends Controller
         return view('client.orders.show', ['order' => $order, 'updates' => $updates]);
     }
 
+    /** The QR image the team uploaded for this client's eSIM. */
+    public function qr(Request $r, Order $order)
+    {
+        abort_unless($order->user_id === $r->user()->id && $order->delivery_qr && \Illuminate\Support\Facades\Storage::exists($order->delivery_qr), 404);
+
+        return response()->file(\Illuminate\Support\Facades\Storage::path($order->delivery_qr));
+    }
+
     /** Turn automatic renewal of an eSIM number on or off. */
     public function autoRenew(Request $r, Order $order)
     {

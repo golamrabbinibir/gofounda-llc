@@ -80,7 +80,19 @@
 <div class="card p-5 bg-amber-50 border-amber-200 text-sm text-amber-900"><b>Pre-order received.</b> Your order is pending. We will prepare it and deliver the details here as soon as it is approved.</div>
 @endif
 
-@if($order->delivery_content)
+@php($isEsim = $order->items->contains(fn ($i) => $i->product?->category?->slug === 'shop-esim'))
+@if($isEsim && $order->status !== 'completed' && ! in_array($order->status, ['cancelled','refunded','failed'], true))
+<div class="card p-6 text-center"><div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-amber-100 text-2xl">⏳</div>
+<h2 class="mt-3 text-xl font-extrabold">Processing</h2>
+<p class="mx-auto mt-1 max-w-md text-sm text-slate-500">We received your payment and we are preparing your US number. When we approve your order, your <b>number, QR code and activation details</b> will appear right here.</p></div>
+@endif
+@if($isEsim && $order->status === 'completed' && ($order->esim_number || $order->delivery_qr || $order->delivery_content))
+<div class="card overflow-hidden"><div class="bg-emerald-600 px-5 py-4 text-white"><p class="text-xs font-bold uppercase tracking-wider opacity-80">Your eSIM is ready</p>@if($order->esim_number)<p class="mt-1 text-3xl font-extrabold tracking-tight">{{ $order->esim_number }}</p>@endif</div>
+<div class="grid gap-6 p-5 sm:grid-cols-[auto_1fr]">
+@if($order->delivery_qr)<div><img src="{{ route('orders.qr', $order) }}" alt="eSIM QR code" class="h-48 w-48 rounded-xl border border-slate-200 bg-white p-2"><p class="mt-1 text-center text-xs text-slate-400">Scan to install</p></div>@endif
+<div class="min-w-0">@if($order->delivery_content)@include('partials.delivery', ['content' => $order->delivery_content])@endif
+<ol class="mt-4 list-decimal space-y-1 pl-5 text-sm text-slate-600"><li>Open Settings → Mobile / Cellular → Add eSIM on your phone.</li><li>Scan the QR code (or enter the details above).</li><li>Turn on the new line and use your US number.</li></ol></div></div></div>
+@elseif($order->delivery_content && ! $isEsim)
 <div class="card"><div class="px-5 py-4 border-b border-slate-100 font-bold">Your delivery</div><div class="px-5 py-4">@include('partials.delivery', ['content' => $order->delivery_content])</div></div>
 @endif
 
@@ -92,12 +104,12 @@
 
 @php($reqDocs = $order->documents->where('direction','!=','team'))
 @php($teamDocs = $order->documents->where('direction','team'))
-@if($teamDocs->count())
+@if($teamDocs->count() && ! $isEsim)
 <div class="card"><div class="px-5 py-4 border-b border-slate-100 font-bold">Files from our team</div>
 @foreach($teamDocs as $d)<div class="px-5 py-3 flex items-center justify-between gap-3 border-b border-slate-50 last:border-0"><div class="min-w-0"><p class="text-sm font-semibold">{{ $d->title }}</p><p class="text-xs text-slate-500 truncate">{{ $d->original_name }}</p></div><a href="{{ route('orders.documents.download',[$order,$d]) }}" class="btn-primary !py-2">Download</a></div>@endforeach</div>
 @endif
 
-@if($reqDocs->count())
+@if($reqDocs->count() && ! $isEsim)
 <div class="card"><div class="px-5 py-4 border-b border-slate-100 font-bold">Documents we asked for</div>
 @foreach($reqDocs as $d)<div class="px-5 py-4 border-b border-slate-50 last:border-0"><div class="flex items-center justify-between gap-3"><div><p class="text-sm font-semibold">{{ $d->title }}</p>@if($d->original_name)<p class="text-xs text-slate-500">{{ $d->original_name }}</p>@endif</div><x-badge :status="$d->status"/></div>
 @if(in_array($d->status,['requested','rejected','uploaded']))<form method="POST" action="{{ route('orders.documents.upload',[$order,$d]) }}" enctype="multipart/form-data" class="mt-3 flex flex-col sm:flex-row gap-2">@csrf<input type="file" name="file" required class="input !py-1.5"><button class="btn-primary !py-2">{{ $d->status==='uploaded' ? 'Replace' : 'Upload' }}</button></form>@endif</div>@endforeach</div>
