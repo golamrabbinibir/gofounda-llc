@@ -38,6 +38,11 @@
 @if($order->discount > 0)<div class="px-5 py-3 flex justify-between text-sm border-t"><span class="text-slate-500">Coupon {{ $order->coupon_code }}</span><span class="font-semibold text-emerald-600">&minus;{{ money($order->discount) }}</span></div>@endif
 <div class="px-5 py-4 flex justify-between bg-slate-50 font-bold"><span>Total paid</span><span>{{ money($order->total) }}</span></div>
 @php($esimItem = $order->items->first(fn ($i) => $i->product?->category?->slug === 'shop-esim'))
+@if($esimItem && $order->paid_via)<div class="border-t border-slate-100 px-5 py-4"><form method="POST" action="{{ route('orders.autorenew', $order) }}" class="flex flex-wrap items-center justify-between gap-3">@csrf
+<div><p class="text-sm font-bold">Auto-renew: <span class="{{ $order->auto_renew ? 'text-emerald-600' : 'text-slate-500' }}">{{ $order->auto_renew ? 'ON' : 'OFF' }}</span></p>
+<p class="text-xs text-slate-500">@if($order->auto_renew){{ $order->auto_renew_via === 'card' ? 'We remind you by notification before' : 'Your account balance is charged on' }} {{ optional($order->renews_at)->format('M d, Y') }}. Turn it off any time.@else Your number will not renew by itself.@endif</p></div>
+@if($order->auto_renew)<button class="btn-outline !py-2" name="on" value="0">Cancel auto-renew</button>@else<div class="flex gap-2"><button class="btn-primary !py-2" name="on" value="1">Turn on (account balance)</button></div><input type="hidden" name="via" value="wallet">@endif
+</form></div>@endif
 @if($esimItem && $order->status === 'completed')<div class="flex items-center justify-between gap-3 border-t border-slate-100 px-5 py-4"><p class="text-sm text-slate-600">Need your number for longer?</p><a href="{{ route('shop.esim', ['renew' => $order->order_no]) }}" class="btn-primary !py-2">Renew this number</a></div>@endif
 <div class="px-5 py-3 rounded-b-2xl border-t border-slate-100 text-sm text-slate-600 space-y-1"><p class="flex justify-between gap-3"><span>Order number</span><b class="text-slate-900">{{ $order->order_no }}</b></p><p class="flex justify-between gap-3"><span>Paid with</span><b class="text-slate-900">{{ $order->paidViaLabel() }}</b></p>@if($order->payment_ref)<p class="flex justify-between gap-3"><span>{{ $order->paid_via === 'card' ? 'Stripe transaction ID' : 'Crypto TXID' }}</span><b class="break-all text-right font-mono text-xs text-slate-900">{{ $order->payment_ref }}</b></p>@endif</div></div>
 
@@ -108,6 +113,6 @@
 <div class="card p-5"><h2 class="font-bold">Timeline</h2><ol class="mt-4 space-y-4 border-l-2 border-slate-100 pl-4">
 @foreach($order->history as $h)<li class="relative"><span class="absolute -left-[1.4rem] top-1 h-3 w-3 rounded-full bg-brand-500 ring-4 ring-white"></span><p class="text-sm font-semibold">{{ \App\Models\Order::STATUSES[$h->to_status] ?? $h->to_status }}</p><p class="text-xs text-slate-500">{{ $h->created_at->format('M d, H:i') }}</p>@if($h->note)<p class="text-xs text-slate-600 mt-0.5">{{ $h->note }}</p>@endif</li>@endforeach</ol></div>
 @if($order->responses->count())<div class="card p-5"><h2 class="font-bold">Information you submitted</h2><dl class="mt-3 space-y-2 text-sm">@foreach($order->responses as $r)<div><dt class="text-xs text-slate-500">{{ $r->label }}</dt><dd class="font-medium">{{ $r->value }}</dd></div>@endforeach</dl></div>@endif
-<a href="{{ route('tickets.create') }}?order={{ $order->id }}" class="btn-ghost w-full justify-center">Need help with this order?</a>
+<a href="{{ route('tickets.create') }}?order={{ $order->id }}" class="btn-outline w-full justify-center">Need help with this order?</a>
 </div></div>
 @endsection

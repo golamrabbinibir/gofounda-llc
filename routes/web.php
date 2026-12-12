@@ -145,6 +145,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/checkout/{product}', [Client\OrderController::class, 'checkout'])->middleware('throttle:20,1,r15')->name('checkout');
     Route::get('/orders', [Client\OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [Client\OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/auto-renew', [Client\OrderController::class, 'autoRenew'])->name('orders.autorenew');
     Route::get('/orders/{order}/receipt', [Client\OrderController::class, 'receipt'])->name('orders.receipt');
     Route::post('/orders/{order}/messages', [Client\OrderController::class, 'message'])->middleware('throttle:30,1,r16')->name('orders.message');
     Route::get('/orders/{order}/documents/{document}/download', [Client\OrderController::class, 'downloadDocument'])->name('orders.documents.download');

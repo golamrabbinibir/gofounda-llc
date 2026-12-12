@@ -13,7 +13,7 @@ class Order extends Model
 
     protected function casts(): array
     {
-        return ['subtotal' => 'decimal:2', 'discount' => 'decimal:2', 'total' => 'decimal:2', 'completed_at' => 'datetime', 'info_submitted_at' => 'datetime', 'requires_info' => 'boolean', 'delivery_content' => 'encrypted'];
+        return ['subtotal' => 'decimal:2', 'discount' => 'decimal:2', 'total' => 'decimal:2', 'completed_at' => 'datetime', 'info_submitted_at' => 'datetime', 'requires_info' => 'boolean', 'auto_renew' => 'boolean', 'renews_at' => 'date', 'delivery_content' => 'encrypted'];
     }
 
     /** LLC formation journey: step => [title, what happens, typical time]. */

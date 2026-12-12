@@ -67,6 +67,10 @@ class CheckoutService
         if (! $order->paid_via) {
             $order->update(['paid_via' => $via, 'payment_ref' => $ref]);
         }
+        if ($created && ! empty($intent['auto_renew'])) {
+            $days = (int) ($order->items->first()?->plan_days ?: 30);
+            $order->update(['auto_renew' => true, 'auto_renew_via' => $intent['renew_via'] ?? 'wallet', 'renews_at' => now()->addDays($days)->toDateString(), 'renew_tries' => 0]);
+        }
         if ($created) {
             $this->sendReceipt($user, $order->refresh()->load('items', 'responses'));
         }

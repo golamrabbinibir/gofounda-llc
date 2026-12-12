@@ -162,6 +162,22 @@ class OrderController extends Controller
         return view('client.orders.show', ['order' => $order, 'updates' => $updates]);
     }
 
+    /** Turn automatic renewal of an eSIM number on or off. */
+    public function autoRenew(Request $r, Order $order)
+    {
+        abort_unless($order->user_id === $r->user()->id, 404);
+        if ($r->boolean('on')) {
+            $via = in_array($r->input('via'), ['wallet', 'card'], true) ? $r->input('via') : 'wallet';
+            $days = (int) ($order->items()->first()?->plan_days ?: 30);
+            $order->update(['auto_renew' => true, 'auto_renew_via' => $via, 'renew_tries' => 0, 'renews_at' => $order->renews_at ?: now()->addDays($days)->toDateString()]);
+
+            return back()->with('status', 'Auto-renew is ON.');
+        }
+        $order->update(['auto_renew' => false]);
+
+        return back()->with('status', 'Auto-renew is OFF. Your number will not renew by itself.');
+    }
+
     /** Pay the state filing fee (after ordering) from the wallet. */
     public function payStateFee(Request $r, Order $order, OrderService $svc)
     {

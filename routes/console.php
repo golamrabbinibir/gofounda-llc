@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 
 Illuminate\Support\Facades\Schedule::command('compliance:remind')->dailyAt('07:00');
 Illuminate\Support\Facades\Schedule::command('llc:renewal-bills')->dailyAt('07:30');
+Illuminate\Support\Facades\Schedule::command('esim:renew')->dailyAt('07:45');

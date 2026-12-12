@@ -11,7 +11,7 @@ use App\Services\WalletService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
-/** Client shop: US eSIM numbers (3 types x 3 durations, renewable) and the business website service. */
+/** Client shop: US eSIM numbers (2 packages x 3 durations, renewable) and the business website service. */
 class ShopController extends Controller
 {
     private function esims()
@@ -66,6 +66,7 @@ class ShopController extends Controller
             'zip' => ['required', 'regex:/^\d{5}(-\d{4})?$/'],
             'renew' => ['nullable', 'string', 'max:40'],
             'method' => ['required', 'in:wallet,card,more'],
+            'auto_renew' => ['nullable', 'boolean'],
         ], ['zip.regex' => 'Enter a valid US ZIP code (5 digits, for example 90210).']);
 
         $p = $esims->firstWhere('id', (int) $d['product_id']);
@@ -84,6 +85,9 @@ class ShopController extends Controller
             'state' => null, 'qty' => 1, 'addons' => [], 'form' => [], 'coupon' => null, 'plan_id' => $plan->id,
             'extra' => array_filter(['State' => $d['state'], 'ZIP code' => $d['zip'], 'Renewal of' => $renewOf]),
             'back' => route('shop.esim'),
+            // Auto-renew only for account balance or card; the client can switch it off any time from the order page.
+            'auto_renew' => $r->boolean('auto_renew') && in_array($d['method'], ['wallet', 'card'], true),
+            'renew_via' => $d['method'],
         ];
         try {
             app(CheckoutService::class)->quote($r->user(), $intent);
