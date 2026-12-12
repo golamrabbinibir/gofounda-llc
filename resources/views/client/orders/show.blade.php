@@ -3,7 +3,7 @@
 @section('client')
 <div class="flex flex-wrap items-center justify-between gap-3"><div><a href="{{ route('orders.index') }}" class="text-sm text-slate-500 hover:underline">← Orders</a><h1 class="text-2xl font-extrabold tracking-tight">{{ $order->order_no }}</h1></div><x-badge :status="$order->status"/></div>
 
-@if(! in_array($order->status,['cancelled','refunded']))
+@if(! in_array($order->status,['cancelled','refunded']) && ! $order->items->contains(fn ($i) => $i->product?->category?->slug === 'shop-esim'))
 <div class="mt-5 card p-5"><div class="flex justify-between text-sm font-semibold"><span>Progress</span><span>{{ $order->progressPercent() }}%</span></div>
 <div class="mt-2 h-2.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-brand-500 to-violet-500 transition-all" style="width:{{ $order->progressPercent() }}%"></div></div></div>
 @endif
