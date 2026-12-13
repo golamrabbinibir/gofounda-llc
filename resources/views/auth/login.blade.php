@@ -38,10 +38,7 @@
                     <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-slate-500 hover:text-slate-800" x-text="show ? 'Hide' : 'Show'">Show</button>
                 </div>
             </div>
-            <label class="flex items-center gap-2.5 text-sm text-slate-700 select-none">
-                <input type="checkbox" name="remember" value="1" checked class="h-4 w-4 rounded border-slate-300" style="accent-color:#9b3dbd">
-                <span>Keep me signed in for <b>24 hours</b></span>
-            </label>
+            <input type="hidden" name="remember" value="1">
             <button class="btn-primary w-full justify-center py-3 text-base">Sign in</button>
         </form>
         <p class="mt-6 text-sm"><a href="{{ route('password.request') }}" class="font-semibold text-brand-700 hover:underline underline-offset-2">Forgot password?</a></p>
@@ -88,10 +85,7 @@
                             <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-slate-500 hover:text-slate-800" x-text="show ? 'Hide' : 'Show'">Show</button>
                         </div>
                     </div>
-                    <label class="flex items-center gap-2.5 text-sm text-slate-700 select-none">
-                        <input type="checkbox" name="remember" value="1" checked class="h-4 w-4 rounded border-slate-300" style="accent-color:#b8203f">
-                        <span>Keep me signed in for <b>24 hours</b></span>
-                    </label>
+            <input type="hidden" name="remember" value="1">
                     <button class="btn-primary w-full justify-center py-3 text-base">Sign in</button>
                     <p class="text-sm"><a href="{{ route('password.request') }}" class="font-semibold text-brand-700 hover:underline underline-offset-2">Forgot password?</a></p>
                 </div>
