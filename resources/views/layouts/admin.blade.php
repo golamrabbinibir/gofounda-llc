@@ -78,7 +78,7 @@ $badges = ['admin.deposits' => $pendingDeposits, 'admin.tickets.index' => $openT
 $alerts = $pendingDeposits + $openTickets;
 $allGroups = [
     '' => [['admin.dashboard','Dashboard','home','admin']],
-    'Sales' => [['admin.orders.index','Orders','orders','orders'],['admin.invoices.index','Custom Invoices','doc','admin'],['admin.clients.index','Clients','users','clients']],
+    'Sales' => [['admin.orders.index','Orders','orders','orders'],['admin.clients.index','Clients','users','clients']],
     'Reports' => [['admin.reports.deposits','Deposit Report','chart','reports'],['admin.reports.sales','Sales Report','swap','reports']],
     'Finance' => [['admin.deposits','Deposits','download','deposits'],['admin.transactions','Transactions','swap','transactions'],['admin.methods','Payment Methods','card','payment_methods']],
     'Marketing' => [['admin.coupons.index','Coupons','ticket','coupons']],
@@ -112,12 +112,13 @@ $initials = strtoupper(substr($au->name, 0, 1));
                         <span class="flex-1 truncate">{{ $l }}</span>
                         @if($bc)<span class="grid h-5 min-w-5 place-items-center rounded-full border border-slate-200 bg-white px-1.5 text-[11px] font-bold text-slate-600">{{ $bc }}</span>@endif
                     </a>
-                    @if($r === 'admin.orders.index' && request()->routeIs('admin.orders.*'))
+                    @if($r === 'admin.orders.index' && request()->routeIs('admin.orders.*', 'admin.invoices.*'))
                         @php $cs = request('status'); $subs = ['pending'=>'Pending','processing'=>'Processing','awaiting_documents'=>'Awaiting documents','in_progress'=>'In progress','completed'=>'Completed','cancelled'=>'Cancelled']; @endphp
                         <div class="mb-2 ml-[1.5rem] mt-1 space-y-0.5 border-l-2 border-slate-200 pl-2">
                             @foreach($subs as $sk => $sl)
                                 <a href="{{ $sk === '' ? route('admin.orders.index') : route('admin.orders.index', ['status' => $sk]) }}" class="relative block rounded-lg px-3 py-1.5 text-[13.5px] {{ (string) $cs === (string) $sk && request()->routeIs('admin.orders.index') ? 'bg-[#fdeee3]/70 font-semibold text-[#d9480f] before:absolute before:-left-[10px] before:bottom-1.5 before:top-1.5 before:w-[2px] before:rounded-full before:bg-[#f0782c]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">{{ $sl }}</a>
                             @endforeach
+                            @unless($isStaff)<a href="{{ route('admin.invoices.index') }}" class="relative block rounded-lg px-3 py-1.5 text-[13.5px] {{ request()->routeIs('admin.invoices.*') ? 'bg-[#fdeee3]/70 font-semibold text-[#d9480f] before:absolute before:-left-[10px] before:bottom-1.5 before:top-1.5 before:w-[2px] before:rounded-full before:bg-[#f0782c]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">Custom invoices</a>@endunless
                         </div>
                     @endif
                 @endforeach
