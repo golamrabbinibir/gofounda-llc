@@ -2,6 +2,7 @@
 @section('title', $product->exists ? 'Edit product' : 'Add product')
 @section('content')
 @php($ex = $product->exists)
+@php($llc = \App\Support\Site::isLlc())
 <div class="flex flex-wrap items-start justify-between gap-3">
     <div class="min-w-0">
         <a href="{{ route('admin.products.index') }}" class="text-sm text-slate-500 hover:text-slate-800">← Products</a>
@@ -14,12 +15,15 @@
     </div>
 </div>
 
-<div class="mt-5 grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_21rem] gap-6 items-start" x-data='{ mode: @json(old("sell_mode", $ex ? $product->mode() : "stock")), title: @json(old("title",$product->title)), price: @json(old("price",$product->price)), compare: @json(old("compare_price",$product->compare_price)) }'>
+<div class="mt-5 grid grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_21rem] gap-6 items-start" x-data='{ mode: @json(old("sell_mode", $ex ? $product->mode() : ($llc ? "service" : "stock"))), title: @json(old("title",$product->title)), price: @json(old("price",$product->price)), compare: @json(old("compare_price",$product->compare_price)) }'>
 
 {{-- ============ LEFT: main content ============ --}}
 <div class="space-y-6 min-w-0">
 <form id="productForm" method="POST" enctype="multipart/form-data" action="{{ $ex ? route('admin.products.update',$product) : route('admin.products.store') }}" class="space-y-6">@csrf @if($ex) @method('PUT') @endif
 
+@if($llc)
+<input type="hidden" name="sell_mode" :value="mode">
+@else
 <div class="card !p-0">
     <div class="sec-head"><span class="sec-ico"><x-icon name="bolt" class="h-5 w-5"/></span><div><h2>How is this product sold?</h2><p>Pick one. It decides stock, ordering and delivery</p></div></div>
     <div class="grid gap-3 p-5 sm:grid-cols-2">
@@ -37,12 +41,13 @@
     @error('sell_mode')<p class="px-5 pb-3 text-sm text-red-600">{{ $message }}</p>@enderror
     @unless($ex)<p x-show="mode==='stock' || mode==='preorder'" x-cloak class="mx-5 mb-5 rounded-lg bg-amber-50 p-3 text-xs text-amber-700">Create the product first, then you will see the box to upload your Excel stock file.</p>@endunless
 </div>
+@endif
 
 <div class="card !p-0">
     <div class="sec-head"><span class="sec-ico"><x-icon name="cube" class="h-5 w-5"/></span><div><h2>Basic information</h2><p>Name, type and where it appears</p></div></div>
     <div class="grid gap-4 p-5 md:grid-cols-2">
         <div class="md:col-span-2"><label class="label">Title</label><input name="title" x-model="title" value="{{ old('title',$product->title) }}" required class="input"></div>
-        <div><label class="label">Type</label><select name="type" class="input">@foreach(\App\Models\Product::TYPES as $k=>$v)<option value="{{ $k }}" @selected(old('type',$product->type)===$k)>{{ $v }}</option>@endforeach</select></div>
+        <div><label class="label">Type</label><select name="type" class="input">@foreach(\App\Models\Product::TYPES as $k=>$v)@continue($llc && ! in_array($k, ['service','llc_package','esim','subscription'], true) && old('type',$product->type)!==$k)<option value="{{ $k }}" @selected(old('type',$product->type)===$k)>{{ $v }}</option>@endforeach</select></div>
         <div><label class="label">Category</label><select name="category_id" class="input">@foreach($categories as $c)<option value="{{ $c->id }}" @selected((int)old('category_id',$product->category_id)===$c->id)>{{ $c->name }}</option>@endforeach</select></div>
     </div>
 </div>
