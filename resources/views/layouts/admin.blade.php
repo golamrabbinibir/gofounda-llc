@@ -144,7 +144,7 @@ $initials = strtoupper(substr($au->name, 0, 1));
                 </a>
                 <div class="relative" @click.outside="user=false">
                     <button type="button" @click="user=!user" class="flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-3.5 shadow-sm">
-                        <span class="grid h-8 w-8 place-items-center rounded-full bg-[#f0782c] text-sm font-bold text-white">{{ $initials }}</span>
+                        <span class="grid h-8 w-8 place-items-center rounded-full bg-slate-200 text-sm font-bold text-slate-700">{{ $initials }}</span>
                         <span class="hidden sm:block text-sm font-semibold text-slate-800">{{ $au->name }}</span>
                         <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>

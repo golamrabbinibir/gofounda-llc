@@ -17,7 +17,7 @@ $alertsRow = [
 <x-page-head title="Admin dashboard" :sub="'Welcome back, '.explode(' ', auth()->user()->name)[0].'. '.now()->format('l, F j').' — here is how the business is doing.'">
     <x-slot:actions>
         <a href="{{ route('admin.orders.index') }}" class="ibtn !py-2.5">Orders</a>
-        <a href="{{ route('admin.products.create') }}" class="btn-primary !rounded-lg">+ Add product</a>
+        <a href="{{ route('admin.products.create') }}" class="ibtn !py-2.5">+ Add product</a>
     </x-slot:actions>
 </x-page-head>
 
@@ -35,13 +35,13 @@ $alertsRow = [
 </div>
 
 <div class="mt-6 card p-5 sm:p-6">
-    <div class="flex items-center justify-between"><div><h3 class="font-bold text-slate-900">Sales</h3><p class="text-xs text-slate-500">Last 14 days</p></div><span class="rounded-full bg-[#fdeee3] px-3 py-1 text-xs font-semibold text-[#d9480f]">{{ money(collect($chart)->sum('total')) }}</span></div>
+    <div class="flex items-center justify-between"><div><h3 class="font-bold text-slate-900">Sales</h3><p class="text-xs text-slate-500">Last 14 days</p></div><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{{ money(collect($chart)->sum('total')) }}</span></div>
     <div class="relative mt-6">
         <div class="absolute inset-x-0 top-0 h-44 flex flex-col justify-between pointer-events-none">@for($i=0;$i<4;$i++)<div class="border-t border-dashed border-slate-200"></div>@endfor</div>
         <div class="relative flex items-end gap-1.5 sm:gap-2 h-44">@foreach($chart as $c)
             <div class="group flex-1 h-full flex flex-col justify-end items-center gap-1 min-w-0">
-                <span class="text-[10px] font-semibold text-orange-700 opacity-0 group-hover:opacity-100 whitespace-nowrap">{{ money($c['total']) }}</span>
-                <div class="w-full rounded-t-md min-h-[3px] bg-gradient-to-t from-orange-600 to-orange-300" style="height:{{ max(2, round($c['total']/$chartMax*100)) }}%"></div>
+                <span class="text-[10px] font-semibold text-slate-600 opacity-0 group-hover:opacity-100 whitespace-nowrap">{{ money($c['total']) }}</span>
+                <div class="w-full rounded-t-md min-h-[3px] bg-slate-300" style="height:{{ max(2, round($c['total']/$chartMax*100)) }}%"></div>
             </div>@endforeach</div>
         <div class="mt-2 flex gap-1.5 sm:gap-2">@foreach($chart as $c)<span class="flex-1 text-center text-[9px] sm:text-[10px] text-slate-400 truncate">{{ $c['day'] }}</span>@endforeach</div>
     </div>
