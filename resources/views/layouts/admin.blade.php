@@ -114,9 +114,9 @@ $initials = strtoupper(substr($au->name, 0, 1));
                     </a>
                     @if($r === 'admin.orders.index' && request()->routeIs('admin.orders.*'))
                         @php $cs = request('status'); $subs = [''=>'All orders','pending'=>'Pending','processing'=>'Processing','awaiting_documents'=>'Awaiting documents','in_progress'=>'In progress','completed'=>'Completed','cancelled'=>'Cancelled']; @endphp
-                        <div class="mb-1 mt-0.5 space-y-0.5 pl-[2.1rem]">
+                        <div class="mb-2 ml-[1.5rem] mt-1 space-y-0.5 border-l-2 border-slate-200 pl-2">
                             @foreach($subs as $sk => $sl)
-                                <a href="{{ $sk === '' ? route('admin.orders.index') : route('admin.orders.index', ['status' => $sk]) }}" class="block rounded-lg px-3 py-1.5 text-[13.5px] {{ (string) $cs === (string) $sk && request()->routeIs('admin.orders.index') ? 'bg-[#fdeee3]/70 font-semibold text-[#d9480f]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">{{ $sl }}</a>
+                                <a href="{{ $sk === '' ? route('admin.orders.index') : route('admin.orders.index', ['status' => $sk]) }}" class="relative block rounded-lg px-3 py-1.5 text-[13.5px] {{ (string) $cs === (string) $sk && request()->routeIs('admin.orders.index') ? 'bg-[#fdeee3]/70 font-semibold text-[#d9480f] before:absolute before:-left-[10px] before:bottom-1.5 before:top-1.5 before:w-[2px] before:rounded-full before:bg-[#f0782c]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">{{ $sl }}</a>
                             @endforeach
                         </div>
                     @endif
