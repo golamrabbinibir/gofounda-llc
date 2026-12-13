@@ -22,9 +22,9 @@ $alertsRow = [
 </x-page-head>
 
 <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <x-stat label="Total revenue" :value="money($revenue)" caption="Completed sales" icon="dollar" tone="emerald"/>
-    <x-stat label="Wallet balances held" :value="money($walletTotal)" caption="Across all clients" icon="wallet" tone="violet"/>
-    <x-stat label="Total clients" :value="$clients" caption="Registered accounts" icon="users" tone="sky"/>
+    <x-stat label="Total revenue" :value="money($revenue)" caption="Completed sales" icon="dollar" tone="orange"/>
+    <x-stat label="Wallet balances held" :value="money($walletTotal)" caption="Across all clients" icon="wallet" tone="orange"/>
+    <x-stat label="Total clients" :value="$clients" caption="Registered accounts" icon="users" tone="orange"/>
     <x-stat label="Total orders" :value="$orders" :caption="$completed.' completed · '.$pending.' pending'" icon="orders" tone="orange"/>
 </div>
 
@@ -35,7 +35,7 @@ $alertsRow = [
 </div>
 
 <div class="mt-6 card p-5 sm:p-6">
-    <div class="flex items-center justify-between"><div><h3 class="font-bold text-slate-900">Sales</h3><p class="text-xs text-slate-500">Last 14 days</p></div><span class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-orange-700">{{ money(collect($chart)->sum('total')) }}</span></div>
+    <div class="flex items-center justify-between"><div><h3 class="font-bold text-slate-900">Sales</h3><p class="text-xs text-slate-500">Last 14 days</p></div><span class="rounded-full bg-[#fdeee3] px-3 py-1 text-xs font-semibold text-[#d9480f]">{{ money(collect($chart)->sum('total')) }}</span></div>
     <div class="relative mt-6">
         <div class="absolute inset-x-0 top-0 h-44 flex flex-col justify-between pointer-events-none">@for($i=0;$i<4;$i++)<div class="border-t border-dashed border-slate-200"></div>@endfor</div>
         <div class="relative flex items-end gap-1.5 sm:gap-2 h-44">@foreach($chart as $c)

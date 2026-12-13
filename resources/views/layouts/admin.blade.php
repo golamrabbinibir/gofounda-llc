@@ -12,7 +12,7 @@
         .admin .card{border-color:transparent;border-radius:1.25rem;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
         .admin .btn-primary{background:#f0782c;background-image:none;box-shadow:none;border-radius:.85rem}
         .admin .btn-primary:hover{background:#d24f08;filter:none}
-        .admin .btn-brand,.admin .btn-brand:hover{background:linear-gradient(120deg,#6d2689,#9b3dbd 55%,#e63e66);color:#fff;filter:none}
+        .admin .btn-brand,.admin .btn-brand:hover{background:#f0782c;color:#fff;filter:none}
         .admin .btn-brand:hover{filter:brightness(1.1)}
         .admin table thead tr{background:#f8fafc}
         .admin table thead th{border-bottom:1px solid #eef0f5;padding-top:.8rem;padding-bottom:.8rem}
@@ -98,9 +98,9 @@ $initials = strtoupper(substr($au->name, 0, 1));
 <div class="min-h-screen lg:flex">
     <div x-show="nav" x-cloak x-transition.opacity @click="nav=false" class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"></div>
     <aside :class="nav ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="fixed lg:sticky top-0 z-40 h-screen w-[17rem] max-w-[85vw] lg:w-[15.5rem] shrink-0 flex flex-col bg-white border-r border-slate-200/80 transition-transform duration-200">
-        <a href="{{ $homeUrl }}" class="mx-4 my-4 shrink-0 flex h-14 items-center justify-center rounded-2xl" style="background:linear-gradient(120deg,#6d2689,#9b3dbd 55%,#e63e66)">
+        <a href="{{ $homeUrl }}" class="mx-4 my-4 shrink-0 flex h-14 items-center justify-center rounded-2xl bg-[#fdeee3]">
             <img src="{{ config('app.logo') }}" alt="{{ config('app.name') }}" class="h-8 w-auto" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span style="display:none" class="font-extrabold text-lg text-white">{{ config('app.name') }}</span>
+            <span style="display:none" class="font-extrabold text-lg text-[#d9480f]">{{ config('app.name') }}</span>
         </a>
         <nav class="flex-1 overflow-y-auto px-3 pb-4 text-[14px] font-medium">
             @foreach($groups as $title => $items)
@@ -131,11 +131,11 @@ $initials = strtoupper(substr($au->name, 0, 1));
             <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
                 <a href="{{ $pendingDeposits ? route('admin.deposits') : ($openTickets ? route('admin.tickets.index') : $homeUrl) }}" class="relative grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full bg-white shadow-sm text-slate-600 hover:text-slate-900" title="Alerts">
                     <x-icon name="bell" class="h-5 w-5"/>
-                    @if($alerts)<span class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-blue-600 px-1 text-[11px] font-bold text-white">{{ $alerts }}</span>@endif
+                    @if($alerts)<span class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#f0782c] px-1 text-[11px] font-bold text-white">{{ $alerts }}</span>@endif
                 </a>
                 <div class="relative" @click.outside="user=false">
                     <button type="button" @click="user=!user" class="flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-3.5 shadow-sm">
-                        <span class="grid h-8 w-8 place-items-center rounded-full bg-slate-800 text-sm font-bold text-white">{{ $initials }}</span>
+                        <span class="grid h-8 w-8 place-items-center rounded-full bg-[#f0782c] text-sm font-bold text-white">{{ $initials }}</span>
                         <span class="hidden sm:block text-sm font-semibold text-slate-800">{{ $au->name }}</span>
                         <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>
