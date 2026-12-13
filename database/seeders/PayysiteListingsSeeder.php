@@ -139,7 +139,7 @@ class PayysiteListingsSeeder extends Seeder
         Product::where('title', 'like', 'Custom Verified Business Manager%')
             ->update(['collect_info' => true, 'allow_preorder' => true]);                 // custom BM: ask details after order
         Product::where('type', 'llc_package')->update(['collect_info' => true]);          // LLC: ask details after order
-        Product::whereIn('type', ['service', 'llc_package'])->where('auto_deliver', false)->update(['collect_info' => true]); // every service: details after purchase
+        Product::whereIn('type', ['service', 'llc_package'])->where('auto_deliver', false)->where('slug', 'not like', 'us-esim-%')->update(['collect_info' => true]); // every service: details after purchase
 
         // No courses on this marketplace: hide every course product
         Product::where('type', 'course')->update(['is_active' => false]);
