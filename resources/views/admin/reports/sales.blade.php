@@ -31,7 +31,7 @@
     <tbody class="divide-y divide-slate-100">
     @forelse($rows as $o)
         <tr class="hover:bg-slate-50/70">
-            <td class="td"><a href="{{ route('admin.orders.show',$o->id) }}" class="font-mono text-sm font-semibold text-[#1d4ed8]">{{ $o->order_no }}</a><p class="text-xs text-slate-400">{{ $o->created_at->format('M d, Y H:i') }}</p></td>
+            <td class="td"><a href="{{ route('admin.orders.show',$o->id) }}" class="font-mono text-sm font-semibold text-[#d9480f]">{{ $o->order_no }}</a><p class="text-xs text-slate-400">{{ $o->created_at->format('M d, Y H:i') }}</p></td>
             <td class="td"><p class="text-sm font-medium">{{ $o->user?->name }}</p><p class="text-xs text-slate-400">{{ $o->user?->email }}</p></td>
             <td class="td"><x-badge :status="$o->status"/></td>
             <td class="td text-sm">@if($o->discount > 0)<span class="font-semibold text-emerald-600">&minus;{{ money($o->discount) }}</span><p class="text-xs text-slate-400">{{ $o->coupon_code }}</p>@else<span class="text-slate-300">—</span>@endif</td>

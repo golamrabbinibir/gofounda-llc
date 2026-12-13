@@ -26,7 +26,7 @@
         $mod = $o->modifiedBy();
         @endphp
         <tr>
-            <td class="td"><a class="font-mono text-[13px] font-bold text-[#1d4ed8]" href="{{ route('admin.orders.show',$o->id) }}">{{ $o->order_no }}</a></td>
+            <td class="td"><a class="font-mono text-[13px] font-bold text-[#d9480f]" href="{{ route('admin.orders.show',$o->id) }}">{{ $o->order_no }}</a></td>
             <td class="td"><div class="flex items-start gap-2.5"><x-avatar :name="$o->user->name"/><div class="min-w-0"><p class="truncate text-sm font-semibold text-slate-800">{{ $o->user->name }}</p><p class="truncate text-xs text-slate-500">{{ $o->user->email }}</p><p class="mt-0.5 max-w-[17rem] text-xs font-medium text-sky-700">{{ $it->title_snapshot ?? '—' }}@if($o->items->count() > 1) <span class="text-slate-400">+{{ $o->items->count()-1 }} more</span>@endif</p></div></div></td>
             <td class="td whitespace-nowrap"><span class="font-semibold text-slate-900">{{ money($unit) }}</span><p class="text-xs text-slate-400">Qty {{ $qty }}</p></td>
             <td class="td whitespace-nowrap">@if($sale > 0)<span class="font-semibold text-rose-600">{{ money($sale) }}</span>@else<span class="text-slate-300">{{ money(0) }}</span>@endif</td>

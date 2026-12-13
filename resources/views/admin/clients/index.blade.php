@@ -27,7 +27,7 @@
     <div class="flex flex-wrap items-center gap-2">
         @foreach($tabs as $key => $label)
             <a href="{{ route('admin.clients.index', array_filter(['filter' => $key === 'all' ? null : $key, 'q' => $q])) }}"
-               class="rounded-full border px-3.5 py-1.5 text-xs font-semibold {{ $filter === $key ? 'border-[#2563eb] bg-[#e8f0ff] text-[#1d4ed8]' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
+               class="rounded-full border px-3.5 py-1.5 text-xs font-semibold {{ $filter === $key ? 'border-[#f0782c] bg-[#fdeee3] text-[#d9480f]' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50' }}">{{ $label }}</a>
         @endforeach
         <span class="text-xs text-slate-400">{{ $users->total() }} clients</span>
     </div>
@@ -49,9 +49,9 @@
         <tr class="hover:bg-slate-50/70">
             <td class="td">
                 <div class="flex items-center gap-3">
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f0ff] text-sm font-bold text-[#1d4ed8]">{{ $initials ?: '?' }}</span>
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#fdeee3] text-sm font-bold text-[#d9480f]">{{ $initials ?: '?' }}</span>
                     <div class="min-w-0">
-                        <a href="{{ route('admin.clients.show',$u) }}" class="block truncate font-semibold text-slate-900 hover:text-[#1d4ed8]">{{ $u->name }}</a>
+                        <a href="{{ route('admin.clients.show',$u) }}" class="block truncate font-semibold text-slate-900 hover:text-[#d9480f]">{{ $u->name }}</a>
                         <p class="text-xs text-slate-400">CL-{{ str_pad($u->id, 4, '0', STR_PAD_LEFT) }}@if($u->role !== 'client') · <span class="capitalize">{{ str_replace('_',' ',$u->role) }}</span>@endif</p>
                         <p class="text-[11px] text-slate-400">{{ $u->last_login_at ? 'Last seen '.$u->last_login_at->diffForHumans() : 'Joined '.$u->created_at->diffForHumans() }}</p>
                     </div>

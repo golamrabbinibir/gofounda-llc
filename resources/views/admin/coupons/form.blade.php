@@ -21,8 +21,8 @@
             <div class="sec-head"><span class="sec-ico"><x-icon name="cube" class="h-5 w-5"/></span><div><h2>Works on</h2><p>Choose which products this coupon can be used for</p></div></div>
             <div class="space-y-4 p-5">
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-4" :class="scope==='all' ? 'border-[#2563eb] bg-[#e8f0ff]/60' : 'border-slate-200'"><input type="radio" name="scope" value="all" x-model="scope" class="mt-1"><span><b class="text-sm">All products</b><span class="block text-xs text-slate-500">Works on everything in the store</span></span></label>
-                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-4" :class="scope==='selected' ? 'border-[#2563eb] bg-[#e8f0ff]/60' : 'border-slate-200'"><input type="radio" name="scope" value="selected" x-model="scope" class="mt-1"><span><b class="text-sm">Only selected products</b><span class="block text-xs text-slate-500">Tick the products below</span></span></label>
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-4" :class="scope==='all' ? 'border-[#f0782c] bg-[#fdeee3]/60' : 'border-slate-200'"><input type="radio" name="scope" value="all" x-model="scope" class="mt-1"><span><b class="text-sm">All products</b><span class="block text-xs text-slate-500">Works on everything in the store</span></span></label>
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-4" :class="scope==='selected' ? 'border-[#f0782c] bg-[#fdeee3]/60' : 'border-slate-200'"><input type="radio" name="scope" value="selected" x-model="scope" class="mt-1"><span><b class="text-sm">Only selected products</b><span class="block text-xs text-slate-500">Tick the products below</span></span></label>
                 </div>
                 <div x-show="scope==='selected'" x-cloak>
                     <input type="text" x-model="q" placeholder="Search products..." class="input mb-3">

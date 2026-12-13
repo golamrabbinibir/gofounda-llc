@@ -11,7 +11,7 @@
             <tbody class="divide-y divide-slate-100">
             @foreach($items as $t)
                 <tr class="hover:bg-slate-50/70">
-                    <td class="td"><p class="font-semibold">{{ $t['name'] }} @if($t['customised'])<span class="ml-1 rounded-full bg-[#e8f0ff] px-2 py-0.5 text-[10px] font-bold text-[#1d4ed8]">EDITED</span>@endif</p><p class="text-xs text-slate-400">{{ $t['when'] }}</p></td>
+                    <td class="td"><p class="font-semibold">{{ $t['name'] }} @if($t['customised'])<span class="ml-1 rounded-full bg-[#fdeee3] px-2 py-0.5 text-[10px] font-bold text-[#d9480f]">EDITED</span>@endif</p><p class="text-xs text-slate-400">{{ $t['when'] }}</p></td>
                     <td class="td hidden text-sm text-slate-500 lg:table-cell">{{ $t['subject'] }}</td>
                     <td class="td">
                         <form method="POST" action="{{ route('admin.emails.toggle',$t['key']) }}">@csrf

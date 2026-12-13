@@ -35,24 +35,24 @@ $alertsRow = [
 </div>
 
 <div class="mt-6 card p-5 sm:p-6">
-    <div class="flex items-center justify-between"><div><h3 class="font-bold text-slate-900">Sales</h3><p class="text-xs text-slate-500">Last 14 days</p></div><span class="rounded-full bg-[#e8f0ff] px-3 py-1 text-xs font-semibold text-[#1d4ed8]">{{ money(collect($chart)->sum('total')) }}</span></div>
+    <div class="flex items-center justify-between"><div><h3 class="font-bold text-slate-900">Sales</h3><p class="text-xs text-slate-500">Last 14 days</p></div><span class="rounded-full bg-[#fdeee3] px-3 py-1 text-xs font-semibold text-[#d9480f]">{{ money(collect($chart)->sum('total')) }}</span></div>
     <div class="relative mt-6">
         <div class="absolute inset-x-0 top-0 h-44 flex flex-col justify-between pointer-events-none">@for($i=0;$i<4;$i++)<div class="border-t border-dashed border-slate-200"></div>@endfor</div>
         <div class="relative flex items-end gap-1.5 sm:gap-2 h-44">@foreach($chart as $c)
             <div class="group flex-1 h-full flex flex-col justify-end items-center gap-1 min-w-0">
-                <span class="text-[10px] font-semibold text-blue-700 opacity-0 group-hover:opacity-100 whitespace-nowrap">{{ money($c['total']) }}</span>
-                <div class="w-full rounded-t-md min-h-[3px] bg-gradient-to-t from-blue-600 to-blue-300" style="height:{{ max(2, round($c['total']/$chartMax*100)) }}%"></div>
+                <span class="text-[10px] font-semibold text-orange-700 opacity-0 group-hover:opacity-100 whitespace-nowrap">{{ money($c['total']) }}</span>
+                <div class="w-full rounded-t-md min-h-[3px] bg-gradient-to-t from-orange-600 to-orange-300" style="height:{{ max(2, round($c['total']/$chartMax*100)) }}%"></div>
             </div>@endforeach</div>
         <div class="mt-2 flex gap-1.5 sm:gap-2">@foreach($chart as $c)<span class="flex-1 text-center text-[9px] sm:text-[10px] text-slate-400 truncate">{{ $c['day'] }}</span>@endforeach</div>
     </div>
 </div>
 
 <div class="mt-6 grid grid-cols-[minmax(0,1fr)] xl:grid-cols-2 gap-6">
-<div class="card overflow-hidden"><div class="flex items-center justify-between px-6 py-4 border-b border-slate-100"><h3 class="font-bold">Recent orders</h3><a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-blue-700">View all</a></div>
+<div class="card overflow-hidden"><div class="flex items-center justify-between px-6 py-4 border-b border-slate-100"><h3 class="font-bold">Recent orders</h3><a href="{{ route('admin.orders.index') }}" class="text-sm font-semibold text-orange-700">View all</a></div>
 <div class="divide-y divide-slate-100">@forelse($recentOrders as $o)
 <a href="{{ route('admin.orders.show',$o->id) }}" class="flex items-center justify-between gap-3 px-6 py-3 hover:bg-slate-50"><div class="flex items-center gap-3 min-w-0"><span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">{{ strtoupper(substr($o->user->name,0,1)) }}</span><div class="min-w-0"><p class="text-sm font-semibold truncate">{{ $o->order_no }}</p><p class="text-xs text-slate-500 truncate">{{ $o->user->name }}</p></div></div><div class="text-right shrink-0"><p class="text-sm font-bold">{{ money($o->total) }}</p><x-badge :status="$o->status"/></div></a>
 @empty<p class="p-8 text-center text-sm text-slate-500">No orders yet.</p>@endforelse</div></div>
-<div class="card overflow-hidden"><div class="flex items-center justify-between px-6 py-4 border-b border-slate-100"><h3 class="font-bold">Recent transactions</h3><a href="{{ route('admin.transactions') }}" class="text-sm font-semibold text-blue-700">View all</a></div>
+<div class="card overflow-hidden"><div class="flex items-center justify-between px-6 py-4 border-b border-slate-100"><h3 class="font-bold">Recent transactions</h3><a href="{{ route('admin.transactions') }}" class="text-sm font-semibold text-orange-700">View all</a></div>
 <div class="divide-y divide-slate-100">@forelse($recent as $t)
 <div class="flex items-center justify-between gap-3 px-6 py-3"><div class="min-w-0"><p class="text-sm font-semibold capitalize truncate">{{ str_replace('_',' ',$t->type) }} · {{ $t->user->name }}</p><p class="text-xs text-slate-500 font-mono truncate">{{ $t->txn_id }}</p></div><p class="shrink-0 font-bold text-sm {{ $t->direction==='credit' ? 'text-emerald-600':'text-rose-600' }}">{{ $t->direction==='credit'?'+':'−' }}{{ money($t->amount) }}</p></div>
 @empty<p class="p-8 text-center text-sm text-slate-500">No transactions yet.</p>@endforelse</div></div>
