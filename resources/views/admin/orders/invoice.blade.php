@@ -22,7 +22,7 @@ $disc = (float) $order->discount;
   *{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#0f172a;margin:0;background:#eef0f5;font-size:13px}
   .bar{position:sticky;top:0;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:#1e293b;color:#fff;z-index:5}
-  .bar button,.bar a{background:#f0782c;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
+  .bar button,.bar a{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:600;font-size:13px;text-decoration:none;cursor:pointer}
   .bar a{background:#475569}.bar span{font-size:12px;opacity:.8}
   .sheet{max-width:820px;margin:16px auto;background:#fff;padding:30px;border-radius:12px}
   .head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-radius:14px;color:#fff;background:linear-gradient(120deg,#6d2689,#9b3dbd 55%,#e63e66);-webkit-print-color-adjust:exact;print-color-adjust:exact}

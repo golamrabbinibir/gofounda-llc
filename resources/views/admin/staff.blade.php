@@ -17,7 +17,7 @@
         @error('email')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         <div x-show="role==='staff'" x-cloak>
             <div class="mb-2 flex items-center justify-between"><p class="label !mb-0">What can they open?</p>
-                <button type="button" class="text-xs font-semibold text-[#d9480f]" @click="all=!all; $el.closest('form').querySelectorAll('input[name=\'permissions[]\']').forEach(c=>c.checked=all)" x-text="all ? 'Clear all' : 'Select all'"></button></div>
+                <button type="button" class="text-xs font-semibold text-[#1d4ed8]" @click="all=!all; $el.closest('form').querySelectorAll('input[name=\'permissions[]\']').forEach(c=>c.checked=all)" x-text="all ? 'Clear all' : 'Select all'"></button></div>
             @include('admin._permission-grid', ['groups'=>$groups,'selected'=>old('permissions',['orders','chat'])])
         </div>
         <p x-show="role==='admin'" x-cloak class="rounded-xl bg-amber-50 p-3 text-sm text-amber-700">Admins can open every page, including refunds and wallet changes. Give this role only to people you fully trust.</p>
@@ -39,7 +39,7 @@
                 @else
                     @php($mine = $m->permissions ?? \App\Support\Permissions::DEFAULT_STAFF)
                     <div class="flex max-w-md flex-wrap gap-1">
-                        @forelse(array_slice($mine,0,5) as $k)<span class="rounded-md bg-[#fdeee3] px-2 py-0.5 text-[11px] font-semibold text-[#d9480f]">{{ \App\Support\Permissions::ALL[$k][0] ?? $k }}</span>@empty<span class="text-sm text-slate-400">Nothing yet</span>@endforelse
+                        @forelse(array_slice($mine,0,5) as $k)<span class="rounded-md bg-[#e8f0ff] px-2 py-0.5 text-[11px] font-semibold text-[#1d4ed8]">{{ \App\Support\Permissions::ALL[$k][0] ?? $k }}</span>@empty<span class="text-sm text-slate-400">Nothing yet</span>@endforelse
                         @if(count($mine) > 5)<span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">+{{ count($mine)-5 }} more</span>@endif
                     </div>
                 @endif

@@ -6,13 +6,13 @@
     <title>@yield('title','Admin') — {{ config('app.name') }}</title>
     @include('partials.head')
     <style>
-        body.admin{background:#f7f8fb}
+        body.admin{background:#f3f7ff}
         .admin aside nav{scrollbar-width:none;-ms-overflow-style:none}
         .admin aside nav::-webkit-scrollbar{display:none}
         .admin .card{border-color:transparent;border-radius:1.25rem;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
-        .admin .btn-primary{background:#f0782c;background-image:none;box-shadow:none;border-radius:.85rem}
-        .admin .btn-primary:hover{background:#d24f08;filter:none}
-        .admin .btn-brand,.admin .btn-brand:hover{background:#f0782c;color:#fff;filter:none}
+        .admin .btn-primary{background:#2563eb;background-image:none;box-shadow:none;border-radius:.85rem}
+        .admin .btn-primary:hover{background:#1d4ed8;filter:none}
+        .admin .btn-brand,.admin .btn-brand:hover{background:#2563eb;color:#fff;filter:none}
         .admin .btn-brand:hover{filter:brightness(1.1)}
         .admin table thead tr{background:#f8fafc}
         .admin table thead th{border-bottom:1px solid #eef0f5;padding-top:.8rem;padding-bottom:.8rem}
@@ -30,11 +30,11 @@
         .admin .th{font-size:11px;letter-spacing:.08em;color:#6b7280;font-weight:600;background:transparent}
         .admin .input{border-radius:.8rem;box-shadow:none;border:1px solid #e2e5ee;background:#fafbfd;padding:.65rem .9rem;transition:border-color .15s,box-shadow .15s,background .15s}
         .admin .input:hover{border-color:#cfd4e1}
-        .admin .input:focus{background:#fff;border-color:#f0782c;box-shadow:0 0 0 4px rgba(240,120,44,.12)}
+        .admin .input:focus{background:#fff;border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
         .admin .label{font-size:12.5px;font-weight:600;color:#475569;margin-bottom:.4rem;letter-spacing:.01em}
-        .admin input[type=checkbox]{accent-color:#f0782c}
+        .admin input[type=checkbox]{accent-color:#2563eb}
         .admin .sec-head{display:flex;align-items:center;gap:.8rem;padding:1rem 1.25rem;border-bottom:1px solid #eef0f5}
-        .admin .sec-ico{display:grid;place-items:center;height:2.25rem;width:2.25rem;flex:none;border-radius:.7rem;background:#fdeee3;color:#d9480f}
+        .admin .sec-ico{display:grid;place-items:center;height:2.25rem;width:2.25rem;flex:none;border-radius:.7rem;background:#e8f0ff;color:#1d4ed8}
         .admin .sec-head h2{font-weight:700;font-size:15px;line-height:1.2;color:#0f172a}
         .admin .sec-head p{font-size:12px;color:#94a3b8;margin-top:2px}
 
@@ -100,14 +100,14 @@ $initials = strtoupper(substr($au->name, 0, 1));
     <aside :class="nav ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="fixed lg:sticky top-0 z-40 h-screen w-[17rem] max-w-[85vw] lg:w-[15.5rem] shrink-0 flex flex-col bg-white border-r border-slate-200/80 transition-transform duration-200">
         <a href="{{ $homeUrl }}" class="mx-4 mt-5 mb-3 shrink-0 flex h-14 items-center justify-start px-2">
             <img src="{{ config('app.logo') }}" alt="{{ config('app.name') }}" class="h-8 w-auto" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span style="display:none" class="font-extrabold text-2xl tracking-tight text-[#e8590c]">{{ config('app.name') }}</span>
+            <span style="display:none" class="font-extrabold text-2xl tracking-tight text-[#2563eb]">{{ config('app.name') }}</span>
         </a>
         <nav class="flex-1 overflow-y-auto px-3 pb-4 text-[14px] font-medium">
             @foreach($groups as $title => $items)
                 @if($title !== '')<p class="px-3 pb-1.5 pt-6 text-[10.5px] font-semibold uppercase tracking-[.16em] text-slate-400">{{ $title }}</p>@endif
                 @foreach($items as [$r,$l,$ic,$pm])
                     @php $on = request()->routeIs(preg_replace('/\.(index|dashboard)$/','.*',$r), $r.'.*') || ($r === 'admin.products.index' && request()->routeIs('admin.categories.*')); $bc = $badges[$r] ?? 0; @endphp
-                    <a href="{{ route($r) }}" class="flex items-center gap-3 rounded-xl px-3 py-2 transition {{ $on ? 'bg-[#fdeee3] font-semibold text-[#d9480f]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
+                    <a href="{{ route($r) }}" class="flex items-center gap-3 rounded-xl px-3 py-2 transition {{ $on ? 'bg-[#e8f0ff] font-semibold text-[#1d4ed8]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
                         <x-icon :name="$ic" class="h-[18px] w-[18px] shrink-0"/>
                         <span class="flex-1 truncate">{{ $l }}</span>
                         @if($bc)<span class="grid h-5 min-w-5 place-items-center rounded-full border border-slate-200 bg-white px-1.5 text-[11px] font-bold text-slate-600">{{ $bc }}</span>@endif
@@ -116,9 +116,9 @@ $initials = strtoupper(substr($au->name, 0, 1));
                         @php $cs = request('status'); $subs = ['pending'=>'Pending','processing'=>'Processing','awaiting_documents'=>'Awaiting documents','in_progress'=>'In progress','completed'=>'Completed','cancelled'=>'Cancelled']; @endphp
                         <div class="mb-2 ml-[1.5rem] mt-1 space-y-0.5 border-l-2 border-slate-200 pl-2">
                             @foreach($subs as $sk => $sl)
-                                <a href="{{ $sk === '' ? route('admin.orders.index') : route('admin.orders.index', ['status' => $sk]) }}" class="relative block rounded-lg px-3 py-1.5 text-[13.5px] {{ (string) $cs === (string) $sk && request()->routeIs('admin.orders.index') ? 'bg-[#fdeee3]/70 font-semibold text-[#d9480f] before:absolute before:-left-[10px] before:bottom-1.5 before:top-1.5 before:w-[2px] before:rounded-full before:bg-[#f0782c]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">{{ $sl }}</a>
+                                <a href="{{ $sk === '' ? route('admin.orders.index') : route('admin.orders.index', ['status' => $sk]) }}" class="relative block rounded-lg px-3 py-1.5 text-[13.5px] {{ (string) $cs === (string) $sk && request()->routeIs('admin.orders.index') ? 'bg-[#e8f0ff]/70 font-semibold text-[#1d4ed8] before:absolute before:-left-[10px] before:bottom-1.5 before:top-1.5 before:w-[2px] before:rounded-full before:bg-[#2563eb]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">{{ $sl }}</a>
                             @endforeach
-                            @unless($isStaff)<a href="{{ route('admin.invoices.index') }}" class="relative block rounded-lg px-3 py-1.5 text-[13.5px] {{ request()->routeIs('admin.invoices.*') ? 'bg-[#fdeee3]/70 font-semibold text-[#d9480f] before:absolute before:-left-[10px] before:bottom-1.5 before:top-1.5 before:w-[2px] before:rounded-full before:bg-[#f0782c]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">Custom invoices</a>@endunless
+                            @unless($isStaff)<a href="{{ route('admin.invoices.index') }}" class="relative block rounded-lg px-3 py-1.5 text-[13.5px] {{ request()->routeIs('admin.invoices.*') ? 'bg-[#e8f0ff]/70 font-semibold text-[#1d4ed8] before:absolute before:-left-[10px] before:bottom-1.5 before:top-1.5 before:w-[2px] before:rounded-full before:bg-[#2563eb]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">Custom invoices</a>@endunless
                         </div>
                     @endif
                 @endforeach
@@ -134,17 +134,17 @@ $initials = strtoupper(substr($au->name, 0, 1));
     </aside>
 
     <div class="flex-1 min-w-0 flex flex-col">
-        <header class="sticky top-0 z-20 h-16 sm:h-[4.5rem] shrink-0 flex items-center gap-2 sm:gap-3 px-3 sm:px-6 lg:px-10 bg-[#f4f5f9]/90 backdrop-blur">
+        <header class="sticky top-0 z-20 h-16 sm:h-[4.5rem] shrink-0 flex items-center gap-2 sm:gap-3 px-3 sm:px-6 lg:px-10 bg-[#f3f7ff]/90 backdrop-blur">
             <button type="button" @click="nav=true" class="lg:hidden grid h-10 w-10 place-items-center rounded-xl bg-white text-slate-600 shadow-sm" aria-label="Menu"><x-icon name="menu" class="h-5 w-5"/></button>
             <div class="min-w-0"><p class="truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">{{ config('app.name') }} · Admin</p><p class="truncate text-[15px] font-bold leading-tight text-slate-800 lg:hidden">@yield('title', 'Admin')</p></div>
             <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
                 <a href="{{ $pendingDeposits ? route('admin.deposits') : ($openTickets ? route('admin.tickets.index') : $homeUrl) }}" class="relative grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full bg-white shadow-sm text-slate-600 hover:text-slate-900" title="Alerts">
                     <x-icon name="bell" class="h-5 w-5"/>
-                    @if($alerts)<span class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#f0782c] px-1 text-[11px] font-bold text-white">{{ $alerts }}</span>@endif
+                    @if($alerts)<span class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-[#2563eb] px-1 text-[11px] font-bold text-white">{{ $alerts }}</span>@endif
                 </a>
                 <div class="relative" @click.outside="user=false">
                     <button type="button" @click="user=!user" class="flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-3.5 shadow-sm">
-                        <span class="grid h-8 w-8 place-items-center rounded-full bg-[#f0782c] text-sm font-bold text-white">{{ $initials }}</span>
+                        <span class="grid h-8 w-8 place-items-center rounded-full bg-[#2563eb] text-sm font-bold text-white">{{ $initials }}</span>
                         <span class="hidden sm:block text-sm font-semibold text-slate-800">{{ $au->name }}</span>
                         <svg class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                     </button>

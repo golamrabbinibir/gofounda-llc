@@ -14,7 +14,7 @@
                 <p class="mt-1 text-xs text-slate-400">Leave a blank line for a new paragraph. Wrap words in **double stars** for bold.</p></div>
             <div><label class="label">Button text <span class="font-normal text-slate-400">(leave empty for no button)</span></label><input name="button_text" value="{{ old('button_text',$t['button_text']) }}" class="input"></div>
             <div class="rounded-xl bg-slate-50 p-3 text-xs text-slate-500"><b class="text-slate-700">Auto-filled words:</b>
-                @foreach($t['vars'] as $v)<code class="ml-1 rounded bg-white px-1.5 py-0.5 text-[#d9480f] ring-1 ring-slate-200">&#123;{{ $v }}&#125;</code>@endforeach
+                @foreach($t['vars'] as $v)<code class="ml-1 rounded bg-white px-1.5 py-0.5 text-[#1d4ed8] ring-1 ring-slate-200">&#123;{{ $v }}&#125;</code>@endforeach
                 <span class="block mt-1">Type them anywhere in the subject, heading or message. They are replaced with the real order, amount, name, etc.</span></div>
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_enabled" value="1" @checked(old('is_enabled',$t['is_enabled']))> Send this email automatically</label>
             <div class="flex flex-wrap gap-2 pt-1">

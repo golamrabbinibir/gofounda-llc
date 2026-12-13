@@ -33,7 +33,7 @@
             'service' => ['Order service', 'No upload and no stock. Customer orders, sends their details, and your team does the work.'],
             'file' => ['File download', 'You upload files. Customer downloads them right after paying.'],
         ] as $k => [$t, $dsc])
-        <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition" :class="mode==='{{ $k }}' ? 'border-[#f0782c] bg-[#fdeee3]/60 ring-2 ring-[#f0782c]/15' : 'border-slate-200 hover:border-slate-300'">
+        <label class="flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition" :class="mode==='{{ $k }}' ? 'border-[#2563eb] bg-[#e8f0ff]/60 ring-2 ring-[#2563eb]/15' : 'border-slate-200 hover:border-slate-300'">
             <input type="radio" name="sell_mode" value="{{ $k }}" x-model="mode" class="mt-1 h-4 w-4"><span><b class="text-sm">{{ $t }}</b><span class="mt-0.5 block text-xs leading-relaxed text-slate-500">{{ $dsc }}</span></span>
         </label>
         @endforeach
@@ -114,7 +114,7 @@ $plansInit = old('plans', ($product->hasPlans() ? $product->plans : collect())->
     <div class="sec-head !items-start flex-wrap justify-between">
         <div class="flex items-center gap-3"><span class="sec-ico"><x-icon name="cube" class="h-5 w-5"/></span><div><h2>Stock</h2><p>Upload an Excel or CSV file. One product per row, the count updates by itself.</p></div></div>
         <div class="flex gap-3 text-center">
-            <div class="rounded-xl bg-[#fdeee3] px-5 py-2"><p class="text-2xl font-extrabold text-[#d9480f]">{{ $product->stockItems()->whereNull('order_id')->count() }}</p><p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">In stock</p></div>
+            <div class="rounded-xl bg-[#e8f0ff] px-5 py-2"><p class="text-2xl font-extrabold text-[#1d4ed8]">{{ $product->stockItems()->whereNull('order_id')->count() }}</p><p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">In stock</p></div>
             <div class="rounded-xl bg-slate-100 px-5 py-2"><p class="text-2xl font-extrabold text-slate-700">{{ $product->stockItems()->whereNotNull('order_id')->count() }}</p><p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Sold</p></div>
         </div>
     </div>
@@ -126,7 +126,7 @@ $plansInit = old('plans', ($product->hasPlans() ? $product->plans : collect())->
             <button class="btn-primary !rounded-lg">Upload &amp; add to stock</button>
         </form>
         @error('stock_file')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror
-        <p class="mt-3 text-xs text-slate-400">Several columns in a row are joined as <i>email | password</i>. <b>IP:</b> <i>ip | port | username | password</i>. <b>eSIM:</b> one row = one eSIM, either the full <i>LPA:1$smdp.address$ACTIVATIONCODE</i> or two columns <i>SM-DP+ address | activation code</i> (QR code is made automatically). Duplicates are skipped. <a href="{{ route('admin.products.stock.template') }}" class="font-semibold text-[#d9480f]">Download sample file</a></p>
+        <p class="mt-3 text-xs text-slate-400">Several columns in a row are joined as <i>email | password</i>. <b>IP:</b> <i>ip | port | username | password</i>. <b>eSIM:</b> one row = one eSIM, either the full <i>LPA:1$smdp.address$ACTIVATIONCODE</i> or two columns <i>SM-DP+ address | activation code</i> (QR code is made automatically). Duplicates are skipped. <a href="{{ route('admin.products.stock.template') }}" class="font-semibold text-[#1d4ed8]">Download sample file</a></p>
     </div>
 </div>
 
@@ -168,7 +168,7 @@ $plansInit = old('plans', ($product->hasPlans() ? $product->plans : collect())->
             <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Preview</p>
             <p class="mt-1 line-clamp-2 font-bold leading-snug" x-text="title || 'Product title'"></p>
             <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-xl font-extrabold text-[#d9480f]" x-text="'$'+(Number(price)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})"></span>
+                <span class="text-xl font-extrabold text-[#1d4ed8]" x-text="'$'+(Number(price)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})"></span>
                 <span class="text-sm text-slate-400 line-through" x-show="Number(compare)>Number(price)" x-text="'$'+Number(compare).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})"></span>
                 <span class="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-600" x-show="Number(compare)>Number(price)" x-text="'-'+Math.round((1-Number(price)/Number(compare))*100)+'%'"></span>
             </div>

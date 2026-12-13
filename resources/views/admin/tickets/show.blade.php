@@ -10,8 +10,8 @@
     @php $team = $r->user->isStaffOrAdmin(); @endphp
     <div class="flex gap-3 {{ $team ? 'flex-row-reverse' : '' }}">
         <x-avatar :name="$r->user->name" size="h-10 w-10 text-sm"/>
-        <div class="max-w-[85%] rounded-2xl p-4 {{ $team ? 'bg-[#fdeee3] rounded-tr-sm' : 'bg-white rounded-tl-sm shadow-sm' }}">
-            <p class="mb-1.5 text-xs text-slate-500"><b class="text-slate-700">{{ $r->user->name }}</b>@if($team) <span class="rounded bg-white/70 px-1.5 text-[10px] font-bold uppercase text-[#d9480f]">Team</span>@endif · {{ $r->created_at->format('M d, H:i') }}</p>
+        <div class="max-w-[85%] rounded-2xl p-4 {{ $team ? 'bg-[#e8f0ff] rounded-tr-sm' : 'bg-white rounded-tl-sm shadow-sm' }}">
+            <p class="mb-1.5 text-xs text-slate-500"><b class="text-slate-700">{{ $r->user->name }}</b>@if($team) <span class="rounded bg-white/70 px-1.5 text-[10px] font-bold uppercase text-[#1d4ed8]">Team</span>@endif · {{ $r->created_at->format('M d, H:i') }}</p>
             <p class="whitespace-pre-line text-sm leading-relaxed text-slate-800">{{ $r->body }}</p>
         </div>
     </div>

@@ -14,17 +14,17 @@
     <a href="{{ route('admin.products.index', ['all' => 1]) }}" class="card group flex items-center gap-4 !p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
         <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-slate-900 text-white"><x-icon name="cube" class="h-7 w-7"/></span>
         <div class="min-w-0 flex-1"><p class="font-bold text-slate-900">All products</p><p class="text-xs text-slate-500">{{ $totals['all'] }} products · {{ $totals['active'] }} active</p></div>
-        <span class="text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#d9480f]">&rarr;</span>
+        <span class="text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#1d4ed8]">&rarr;</span>
     </a>
     @foreach($categories as $c)
     <a href="{{ route('admin.products.index', ['category' => $c->id]) }}" class="card group flex items-center gap-4 !p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
-        <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#fdeee3] text-2xl">{{ $c->icon ?: '📦' }}</span>
+        <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-[#e8f0ff] text-2xl">{{ $c->icon ?: '📦' }}</span>
         <div class="min-w-0 flex-1">
             <p class="truncate font-bold text-slate-900">{{ $c->name }}</p>
             <p class="text-xs text-slate-500">{{ $c->products_count }} {{ \Illuminate\Support\Str::plural('product', $c->products_count) }} · {{ $c->active_count }} active</p>
             @unless($c->is_active)<span class="mt-1 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-500">Hidden on site</span>@endunless
         </div>
-        <span class="text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#d9480f]">&rarr;</span>
+        <span class="text-slate-300 transition group-hover:translate-x-1 group-hover:text-[#1d4ed8]">&rarr;</span>
     </a>
     @endforeach
 </div>
