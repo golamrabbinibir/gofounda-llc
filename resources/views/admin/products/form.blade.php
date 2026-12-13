@@ -7,7 +7,7 @@
     <div class="min-w-0">
         <a href="{{ route('admin.products.index') }}" class="text-sm text-slate-500 hover:text-slate-800">← Products</a>
         <h1 class="mt-1 text-2xl font-extrabold tracking-tight">{{ $ex ? $product->title : 'Add product' }}</h1>
-        <p class="mt-1 text-sm text-slate-500">{{ $ex ? 'Edit details, stock and delivery for this product.' : 'Fill in the details. You can add stock, files and add-ons right after creating it.' }}</p>
+        <p class="mt-1 text-sm text-slate-500">{{ $ex ? 'Edit details, stock and delivery for this product.' : ($llc ? 'Fill in the details. Your team delivers it after the client orders.' : 'Fill in the details. You can add stock, files and add-ons right after creating it.') }}</p>
     </div>
     <div class="flex items-center gap-2">
         @if($ex)<a href="{{ route('products.show',$product) }}" target="_blank" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">View on site</a>@endif
@@ -47,7 +47,7 @@
     <div class="sec-head"><span class="sec-ico"><x-icon name="cube" class="h-5 w-5"/></span><div><h2>Basic information</h2><p>Name, type and where it appears</p></div></div>
     <div class="grid gap-4 p-5 md:grid-cols-2">
         <div class="md:col-span-2"><label class="label">Title</label><input name="title" x-model="title" value="{{ old('title',$product->title) }}" required class="input"></div>
-        <div><label class="label">Type</label><select name="type" class="input">@foreach(\App\Models\Product::TYPES as $k=>$v)@continue($llc && ! in_array($k, ['service','llc_package','esim','subscription'], true) && old('type',$product->type)!==$k)<option value="{{ $k }}" @selected(old('type',$product->type)===$k)>{{ $v }}</option>@endforeach</select></div>
+        <div><label class="label">Type</label><select name="type" class="input">@php($typeList = $llc ? array_intersect_key(\App\Models\Product::TYPES, array_flip(['service','llc_package','esim','subscription'])) : \App\Models\Product::TYPES)@php($typeList += $product->type && isset(\App\Models\Product::TYPES[$product->type]) ? [$product->type => \App\Models\Product::TYPES[$product->type]] : [])@foreach($typeList as $k=>$v)<option value="{{ $k }}" @selected(old('type',$product->type ?: ($llc ? 'service' : null))===$k)>{{ $v }}</option>@endforeach</select></div>
         <div><label class="label">Category</label><select name="category_id" class="input">@foreach($categories as $c)<option value="{{ $c->id }}" @selected((int)old('category_id',$product->category_id)===$c->id)>{{ $c->name }}</option>@endforeach</select></div>
     </div>
 </div>
@@ -65,7 +65,7 @@ $plansInit = old('plans', ($product->hasPlans() ? $product->plans : collect())->
 ?>
 <div class="card !p-0" x-data='{ plans: @json($plansInit), preset(){ this.plans=[{label:"1 Day",days:1,price:""},{label:"7 Days",days:7,price:""},{label:"1 Month",days:30,price:""}] } }'>
     <div class="sec-head !items-start flex-wrap justify-between">
-        <div class="flex items-center gap-3"><span class="sec-ico"><x-icon name="bolt" class="h-5 w-5"/></span><div><h2>Duration plans <span class="font-normal text-slate-400">(optional)</span></h2><p>For IP, proxy, subscriptions: customer picks a duration and sees its price. The cheapest plan becomes the "From" price.</p></div></div>
+        <div class="flex items-center gap-3"><span class="sec-ico"><x-icon name="bolt" class="h-5 w-5"/></span><div><h2>Duration plans <span class="font-normal text-slate-400">(optional)</span></h2><p>For subscriptions and eSIM plans: customer picks a duration and sees its price. The cheapest plan becomes the "From" price.</p></div></div>
         <div class="flex gap-2"><button type="button" @click="preset()" x-show="!plans.length" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Use 1 Day / 7 Days / 1 Month</button></div>
     </div>
     <div class="p-5 space-y-3">
