@@ -55,9 +55,9 @@
     </div>
 </div>
 
-@php
+<?php
 $plansInit = old('plans', ($product->hasPlans() ? $product->plans : collect())->map(function ($pl) { return ['label' => $pl->label, 'days' => $pl->days, 'price' => (float) $pl->price]; })->values()->all());
-@endphp
+?>
 <div class="card !p-0" x-data='{ plans: @json($plansInit), preset(){ this.plans=[{label:"1 Day",days:1,price:""},{label:"7 Days",days:7,price:""},{label:"1 Month",days:30,price:""}] } }'>
     <div class="sec-head !items-start flex-wrap justify-between">
         <div class="flex items-center gap-3"><span class="sec-ico"><x-icon name="bolt" class="h-5 w-5"/></span><div><h2>Duration plans <span class="font-normal text-slate-400">(optional)</span></h2><p>For IP, proxy, subscriptions: customer picks a duration and sees its price. The cheapest plan becomes the "From" price.</p></div></div>
