@@ -10,10 +10,10 @@
         .admin aside nav{scrollbar-width:none;-ms-overflow-style:none}
         .admin aside nav::-webkit-scrollbar{display:none}
         .admin .card{border-color:transparent;border-radius:1.25rem;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
-        .admin .btn-primary{background:#f0782c;background-image:none;box-shadow:none;border-radius:.85rem}
-        .admin .btn-primary:hover{background:#d24f08;filter:none}
-        .admin .btn-brand,.admin .btn-brand:hover{background:#f0782c;color:#fff;filter:none}
-        .admin .btn-brand:hover{filter:brightness(1.1)}
+        .admin .btn-primary{background:#fff;background-image:none;color:#334155;border:1px solid #e2e5ee;box-shadow:none;border-radius:.85rem}
+        .admin .btn-primary:hover{background:#f8fafc;border-color:#cfd4e1;color:#0f172a;filter:none}
+        .admin .btn-brand,.admin .btn-brand:hover{background:#fff;color:#334155;border:1px solid #e2e5ee;filter:none}
+        .admin .btn-brand:hover{background:#f8fafc;border-color:#cfd4e1}
         .admin table thead tr{background:#f8fafc}
         .admin table thead th{border-bottom:1px solid #eef0f5;padding-top:.8rem;padding-bottom:.8rem}
         .admin .td{padding:.95rem 1rem;vertical-align:middle}
