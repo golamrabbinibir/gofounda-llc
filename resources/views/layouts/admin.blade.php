@@ -112,6 +112,14 @@ $initials = strtoupper(substr($au->name, 0, 1));
                         <span class="flex-1 truncate">{{ $l }}</span>
                         @if($bc)<span class="grid h-5 min-w-5 place-items-center rounded-full border border-slate-200 bg-white px-1.5 text-[11px] font-bold text-slate-600">{{ $bc }}</span>@endif
                     </a>
+                    @if($r === 'admin.orders.index' && request()->routeIs('admin.orders.*'))
+                        @php $cs = request('status'); $subs = [''=>'All orders','pending'=>'Pending','processing'=>'Processing','awaiting_documents'=>'Awaiting documents','in_progress'=>'In progress','completed'=>'Completed','cancelled'=>'Cancelled']; @endphp
+                        <div class="mb-1 mt-0.5 space-y-0.5 pl-[2.1rem]">
+                            @foreach($subs as $sk => $sl)
+                                <a href="{{ $sk === '' ? route('admin.orders.index') : route('admin.orders.index', ['status' => $sk]) }}" class="block rounded-lg px-3 py-1.5 text-[13.5px] {{ (string) $cs === (string) $sk && request()->routeIs('admin.orders.index') ? 'bg-[#fdeee3]/70 font-semibold text-[#d9480f]' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800' }}">{{ $sl }}</a>
+                            @endforeach
+                        </div>
+                    @endif
                 @endforeach
             @endforeach
         </nav>
