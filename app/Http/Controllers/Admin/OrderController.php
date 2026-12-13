@@ -183,17 +183,19 @@ class OrderController extends Controller
         $order = $this->scope($r)->findOrFail($id);
         $d = $r->validate(['title' => 'required|max:190', 'file' => 'required|file|max:20480|mimes:pdf,jpg,jpeg,png,doc,docx,zip,txt']);
         $f = $r->file('file');
+        $stored = $f->store('order-documents');
         $order->documents()->create([
             'title' => $d['title'], 'requested_by' => $r->user()->id, 'direction' => 'team', 'status' => 'approved',
-            'file_path' => $f->store('order-documents'), 'original_name' => $f->getClientOriginalName(), 'uploaded_at' => now(),
+            'file_path' => $stored, 'original_name' => $f->getClientOriginalName(), 'uploaded_at' => now(),
         ]);
+        $attach = [['path' => Storage::path($stored), 'name' => $f->getClientOriginalName()]];
         if ($r->boolean('needs_signature')) {
             $order->documents()->create(['title' => 'Signed copy: '.$d['title'], 'requested_by' => $r->user()->id]);
-            $n->notify($order->user, 'document', 'Please sign: '.$d['title'], 'Download the file, sign it and upload the signed copy. Open My LLC to do it.', '/my-llc');
+            $n->notify($order->user, 'document', 'Please sign: '.$d['title'], 'Download the file, sign it and upload the signed copy. Open My LLC to do it.', '/my-llc', attachments: $attach);
 
             return back()->with('status', 'File sent. The client was asked to sign it and upload it back.');
         }
-        $n->notify($order->user, 'document', 'New file for order '.$order->order_no, $d['title'], '/orders/'.$order->id, template: 'file_delivered', vars: ['order_no' => $order->order_no, 'document' => $d['title']]);
+        $n->notify($order->user, 'document', 'New file for order '.$order->order_no, $d['title'], '/orders/'.$order->id, template: 'file_delivered', vars: ['order_no' => $order->order_no, 'document' => $d['title']], attachments: $attach);
 
         return back()->with('status', 'File sent to the client.');
     }
@@ -238,12 +240,13 @@ class OrderController extends Controller
             'received_at' => 'nullable|date', 'file' => 'nullable|file|max:20480|mimes:pdf,jpg,jpeg,png',
         ]);
         $f = $r->file('file');
+        $storedMail = $f?->store('mailbox');
         $order->mailbox()->create([
             'user_id' => $order->user_id, 'title' => $d['title'], 'sender' => $d['sender'] ?? null, 'note' => $d['note'] ?? null,
             'received_at' => ! empty($d['received_at']) ? $d['received_at'] : now(),
-            'file_path' => $f?->store('mailbox'), 'original_name' => $f?->getClientOriginalName(),
+            'file_path' => $storedMail, 'original_name' => $f?->getClientOriginalName(),
         ]);
-        $n->notify($order->user, 'document', 'New mail in your virtual mailbox', $d['title'].(! empty($d['sender']) ? ' · from '.$d['sender'] : ''), '/mailbox');
+        $n->notify($order->user, 'document', 'New mail in your virtual mailbox', $d['title'].(! empty($d['sender']) ? ' · from '.$d['sender'] : ''), '/mailbox', attachments: $storedMail ? [['path' => Storage::path($storedMail), 'name' => $f->getClientOriginalName()]] : []);
 
         return back()->with('status', 'Mail added to the client mailbox.');
     }

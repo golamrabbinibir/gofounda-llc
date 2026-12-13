@@ -138,8 +138,9 @@ class LlcAdminController extends Controller
     {
         $r->validate(['file' => 'nullable|file|max:20480|mimes:pdf,jpg,jpeg,png,doc,docx,zip']);
         $f = $r->file('file');
-        $item->update(['status' => 'done', 'completed_at' => now()] + ($f ? ['file_path' => $f->store('compliance-files'), 'original_name' => $f->getClientOriginalName()] : []));
-        $n->notify($item->user, 'compliance', 'Completed: '.$item->title, ($item->order?->companyName() ?? 'Your LLC').' - '.$item->title.' is done.'.($f ? ' The document is attached on your Compliance page.' : ''), '/compliance');
+        $storedC = $f?->store('compliance-files');
+        $item->update(['status' => 'done', 'completed_at' => now()] + ($f ? ['file_path' => $storedC, 'original_name' => $f->getClientOriginalName()] : []));
+        $n->notify($item->user, 'compliance', 'Completed: '.$item->title, ($item->order?->companyName() ?? 'Your LLC').' - '.$item->title.' is done.'.($f ? ' The document is attached to this email and on your Compliance page.' : ''), '/compliance', attachments: $storedC ? [['path' => \Illuminate\Support\Facades\Storage::path($storedC), 'name' => $f->getClientOriginalName()]] : []);
 
         return back()->with('status', 'Marked as done'.($f ? ' and document sent to the client.' : '.'));
     }

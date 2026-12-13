@@ -67,7 +67,7 @@ class EmailService
             'group' => 'Orders', 'name' => 'File delivered', 'when' => 'Team sends a file (contract, certificate, EIN letter...) to the client',
             'subject' => 'New file for order {order_no}',
             'heading' => 'A new file is ready for you',
-            'body' => "Hi {name},\n\nWe added a new file to order **{order_no}**: **{document}**.\n\nYou can download it from your order page.",
+            'body' => "Hi {name},\n\nWe added a new file to order **{order_no}**: **{document}**.\n\nThe file is attached to this email, and you can also download it any time from your order page.",
             'button' => 'Download file', 'vars' => ['name', 'order_no', 'document'],
         ],
         'deposit_approved' => [
@@ -275,7 +275,7 @@ class EmailService
     /* ---------------- sending ---------------- */
 
     /** Send a system template. Returns false if the template is switched off or sending failed. */
-    public function sendTemplate(string $to, string $key, array $vars, ?string $link = null): bool
+    public function sendTemplate(string $to, string $key, array $vars, ?string $link = null, array $attachments = []): bool
     {
         $t = $this->template($key);
         if (! $t['is_enabled']) {
@@ -284,7 +284,7 @@ class EmailService
         $vars['link'] = $link ? (str_starts_with($link, 'http') ? $link : url($link)) : url('/');
         $r = $this->render($key, $vars);
 
-        return $this->deliver($to, $r['subject'], $r['html'], $r['text'], $key);
+        return $this->deliver($to, $r['subject'], $r['html'], $r['text'], $key, $attachments);
     }
 
     public function sendCustom(string $to, string $subject, string $heading, string $body, string $buttonText, ?string $buttonUrl, array $vars = []): bool
@@ -294,15 +294,23 @@ class EmailService
         return $this->deliver($to, $r['subject'], $r['html'], $r['text'], 'custom');
     }
 
-    public function deliver(string $to, string $subject, string $html, string $text, ?string $template = null): bool
+    /** $attachments = [['path' => absolute file path, 'name' => file name shown in the email], ...]. Skipped when missing or when the total is over 15 MB (the client can still download from the link). */
+    public function deliver(string $to, string $subject, string $html, string $text, ?string $template = null, array $attachments = []): bool
     {
         $ok = true;
         $error = null;
         try {
             $from = $this->design()['from_name'];
-            Mail::html($html, function ($m) use ($to, $subject, $text, $from) {
+            $files = array_values(array_filter($attachments, fn ($a) => ! empty($a['path']) && is_file($a['path'])));
+            if (array_sum(array_map(fn ($a) => filesize($a['path']), $files)) > 15 * 1024 * 1024) {
+                $files = [];
+            }
+            Mail::html($html, function ($m) use ($to, $subject, $text, $from, $files) {
                 $m->to($to)->subject($subject)->from(config('mail.from.address'), $from);
                 $m->text($text);
+                foreach ($files as $a) {
+                    $m->attach($a['path'], ['as' => $a['name'] ?? basename($a['path'])]);
+                }
             });
         } catch (\Throwable $e) {
             $ok = false;

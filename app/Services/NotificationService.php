@@ -14,7 +14,7 @@ class NotificationService
      * In-app notification + branded email to one user.
      * $template picks the email template (see EmailService::TEMPLATES); $vars fill its {placeholders}.
      */
-    public function notify(User $user, string $type, string $title, ?string $body = null, ?string $link = null, bool $email = true, ?string $template = null, array $vars = []): void
+    public function notify(User $user, string $type, string $title, ?string $body = null, ?string $link = null, bool $email = true, ?string $template = null, array $vars = [], array $attachments = []): void
     {
         AppNotification::create([
             'user_id' => $user->id, 'type' => $type, 'title' => $title, 'body' => $body, 'link' => $link,
@@ -23,7 +23,7 @@ class NotificationService
         if ($email) {
             try {
                 $vars = array_merge(['name' => $user->name, 'site' => config('app.name'), 'title' => $title, 'body' => (string) $body, 'note' => (string) $body], $vars);
-                app(EmailService::class)->sendTemplate($user->email, $template ?: 'generic', $vars, $link);
+                app(EmailService::class)->sendTemplate($user->email, $template ?: 'generic', $vars, $link, $attachments);
             } catch (\Throwable $e) {
                 // an email problem must never break the action that triggered it
             }
