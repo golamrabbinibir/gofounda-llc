@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title','Orders')
 @section('content')
-<x-page-head title="Orders" sub="Every order from your clients. Open one to deliver, update its status or message the client.">
+<x-page-head :title="request('status') ? (\App\Models\Order::STATUSES[request('status')] ?? 'Orders').' orders' : 'Orders'" sub="Every order from your clients. Open one to deliver, update its status or message the client.">
     <x-slot:actions>
         <form method="GET" class="flex gap-2">
             @if(request('status'))<input type="hidden" name="status" value="{{ request('status') }}">@endif
@@ -10,16 +10,6 @@
         </form>
     </x-slot:actions>
 </x-page-head>
-
-@include('admin._pills', ['param' => 'status', 'current' => request('status', ''), 'items' => [
-    ['', 'All', $counts->sum()],
-    ['pending', 'Pending', $counts['pending'] ?? 0],
-    ['awaiting_documents', 'Awaiting documents', $counts['awaiting_documents'] ?? 0],
-    ['processing', 'Processing', $counts['processing'] ?? 0],
-    ['in_progress', 'In progress', $counts['in_progress'] ?? 0],
-    ['completed', 'Completed', $counts['completed'] ?? 0],
-    ['cancelled', 'Cancelled', $counts['cancelled'] ?? 0],
-]])
 
 <div class="mt-4 card overflow-x-auto !p-0">
 <table class="min-w-full">
