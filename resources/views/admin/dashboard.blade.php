@@ -14,7 +14,7 @@ $alertsRow = [
   [$openTickets.' open tickets', 'need a reply', route('admin.tickets.index'), 'bg-emerald-50 border-emerald-200 text-emerald-900'],
 ];
 @endphp
-<x-page-head title="Dashboard" :sub="'Welcome back, '.explode(' ', auth()->user()->name)[0].'. '.now()->format('l, F j').' — here is how the business is doing.'">
+<x-page-head title="Admin dashboard" :sub="'Welcome back, '.explode(' ', auth()->user()->name)[0].'. '.now()->format('l, F j').' — here is how the business is doing.'">
     <x-slot:actions>
         <a href="{{ route('admin.orders.index') }}" class="ibtn !py-2.5">Orders</a>
         <a href="{{ route('admin.products.create') }}" class="btn-primary !rounded-lg">+ Add product</a>

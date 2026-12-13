@@ -6,10 +6,10 @@
     <title>@yield('title','Admin') — {{ config('app.name') }}</title>
     @include('partials.head')
     <style>
-        body.admin{background:#f4f5f9}
+        body.admin{background:#f7f8fb}
         .admin aside nav{scrollbar-width:none;-ms-overflow-style:none}
         .admin aside nav::-webkit-scrollbar{display:none}
-        .admin .card{border-color:transparent;border-radius:1.25rem;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.05)}
+        .admin .card{border-color:transparent;border-radius:1.25rem;box-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06)}
         .admin .btn-primary{background:#f0782c;background-image:none;box-shadow:none;border-radius:.85rem}
         .admin .btn-primary:hover{background:#d24f08;filter:none}
         .admin .btn-brand,.admin .btn-brand:hover{background:#f0782c;color:#fff;filter:none}
@@ -98,9 +98,9 @@ $initials = strtoupper(substr($au->name, 0, 1));
 <div class="min-h-screen lg:flex">
     <div x-show="nav" x-cloak x-transition.opacity @click="nav=false" class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden"></div>
     <aside :class="nav ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'" class="fixed lg:sticky top-0 z-40 h-screen w-[17rem] max-w-[85vw] lg:w-[15.5rem] shrink-0 flex flex-col bg-white border-r border-slate-200/80 transition-transform duration-200">
-        <a href="{{ $homeUrl }}" class="mx-4 my-4 shrink-0 flex h-14 items-center justify-center rounded-2xl bg-[#fdeee3]">
+        <a href="{{ $homeUrl }}" class="mx-4 mt-5 mb-3 shrink-0 flex h-14 items-center justify-start px-2">
             <img src="{{ config('app.logo') }}" alt="{{ config('app.name') }}" class="h-8 w-auto" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
-            <span style="display:none" class="font-extrabold text-lg text-[#d9480f]">{{ config('app.name') }}</span>
+            <span style="display:none" class="font-extrabold text-2xl tracking-tight text-[#e8590c]">{{ config('app.name') }}</span>
         </a>
         <nav class="flex-1 overflow-y-auto px-3 pb-4 text-[14px] font-medium">
             @foreach($groups as $title => $items)
@@ -127,7 +127,7 @@ $initials = strtoupper(substr($au->name, 0, 1));
     <div class="flex-1 min-w-0 flex flex-col">
         <header class="sticky top-0 z-20 h-16 sm:h-[4.5rem] shrink-0 flex items-center gap-2 sm:gap-3 px-3 sm:px-6 lg:px-10 bg-[#f4f5f9]/90 backdrop-blur">
             <button type="button" @click="nav=true" class="lg:hidden grid h-10 w-10 place-items-center rounded-xl bg-white text-slate-600 shadow-sm" aria-label="Menu"><x-icon name="menu" class="h-5 w-5"/></button>
-            <div class="min-w-0"><p class="truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">{{ config('app.name') }} · Admin</p><p class="truncate text-[15px] font-bold leading-tight text-slate-800">@yield('title', 'Admin')</p></div>
+            <div class="min-w-0"><p class="truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">{{ config('app.name') }} · Admin</p><p class="truncate text-[15px] font-bold leading-tight text-slate-800 lg:hidden">@yield('title', 'Admin')</p></div>
             <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
                 <a href="{{ $pendingDeposits ? route('admin.deposits') : ($openTickets ? route('admin.tickets.index') : $homeUrl) }}" class="relative grid h-10 w-10 sm:h-11 sm:w-11 place-items-center rounded-full bg-white shadow-sm text-slate-600 hover:text-slate-900" title="Alerts">
                     <x-icon name="bell" class="h-5 w-5"/>
