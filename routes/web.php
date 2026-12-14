@@ -53,6 +53,7 @@ Route::controller(LlcSiteController::class)->group(function () {
     Route::get('/book-consultation', 'consult')->name('llc.consult');
     Route::post('/book-consultation', 'consultStore')->middleware('throttle:5,1,r3')->name('llc.consult.store');
     Route::get('/robots.txt', 'robots');
+    Route::get('/llms.txt', 'llms');
     Route::get('/sitemap.xml', 'sitemap');
 });
 Route::get('/ref/{code}', function (Request $r, string $code) {

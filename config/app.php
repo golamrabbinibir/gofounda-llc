@@ -66,6 +66,10 @@ return [
     'admin_domain' => env('ADMIN_DOMAIN', ''),
 
     // Shown as "Need help?" at the bottom of emails.
+    'social' => array_filter([
+        'facebook' => env('SOCIAL_FACEBOOK', 'https://www.facebook.com/Gofounda'),
+        'linkedin' => env('SOCIAL_LINKEDIN', 'https://www.linkedin.com/company/gofounda'),
+    ]),
     'support_email' => env('SUPPORT_EMAIL', 'support@gofounda.com'),
     // Clients can top up their own balance only when this is on. Default: off (the team adds balance from Admin).
     'self_topup' => (bool) env('CLIENT_TOPUP', false),

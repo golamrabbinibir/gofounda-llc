@@ -11,7 +11,13 @@
     <meta property="og:title" content="@yield('title', config('app.name'))"><meta property="og:description" content="@yield('description', \App\Support\Site::tagline())"><meta property="og:url" content="{{ url()->current() }}">
     <meta name="twitter:card" content="summary">
     @if(\App\Support\Site::isLlc())
-    <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@type' => 'Organization', 'name' => config('app.name'), 'url' => url('/'), 'description' => \App\Support\Site::tagline()], JSON_UNESCAPED_SLASHES) !!}</script>
+    <meta name="keywords" content="LLC formation, form a US LLC, LLC for non-residents, EIN, registered agent, business bank account, GoFounda">
+    <meta property="og:image" content="{{ url(config('app.logo') ?: '/logo-dark.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org', '@graph' => [
+        ['@type' => ['Organization', 'ProfessionalService'], '@id' => url('/').'#org', 'name' => config('app.name'), 'alternateName' => 'GoFounda LLC Formation', 'url' => url('/'), 'logo' => url('/logo-dark.png'), 'image' => url('/logo-dark.png'), 'description' => 'GoFounda helps founders anywhere in the world form a US LLC, get an EIN, a registered agent and a business bank account, and stay compliant.', 'email' => config('app.support_email'), 'areaServed' => 'Worldwide', 'knowsAbout' => ['US LLC formation', 'EIN', 'Registered agent', 'US business bank account', 'LLC compliance'], 'sameAs' => array_values(config('app.social', []))],
+        ['@type' => 'WebSite', '@id' => url('/').'#website', 'url' => url('/'), 'name' => config('app.name'), 'publisher' => ['@id' => url('/').'#org']],
+    ]], JSON_UNESCAPED_SLASHES) !!}</script>
     @endif
     @stack('seo')
     @include('partials.head')
@@ -102,6 +108,10 @@
                 <span style="display:none" class="text-white font-extrabold text-xl">{{ config('app.name') }}</span>
             </a>
             <p class="mt-4 text-sm leading-relaxed text-white/60">{{ \App\Support\Site::tagline() }}</p>
+            @if(!empty(config('app.social')))<div class="mt-5 flex items-center gap-3">
+                @if(config('app.social.facebook'))<a href="{{ config('app.social.facebook') }}" target="_blank" rel="noopener me" aria-label="{{ config('app.name') }} on Facebook" class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8.2h2.8l.4-3.3h-3.2V8.4c0-.9.3-1.6 1.6-1.6h1.7V3.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.3h2.8V22h3.4z"/></svg></a>@endif
+                @if(config('app.social.linkedin'))<a href="{{ config('app.social.linkedin') }}" target="_blank" rel="noopener me" aria-label="{{ config('app.name') }} on LinkedIn" class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.8h4V21H3V9.8zm6.5 0h3.8v1.6h.1c.5-1 1.8-1.9 3.7-1.9 4 0 4.7 2.6 4.7 6V21h-4v-4.9c0-1.2 0-2.7-1.7-2.7s-1.9 1.3-1.9 2.6V21h-4V9.8z"/></svg></a>@endif
+            </div>@endif
         </div>
         <div><h4 class="text-white font-bold mb-4 text-xs uppercase tracking-widest">Explore</h4><ul class="space-y-2 text-sm">
             @if(\App\Support\Site::hasAds())<li><a class="text-white/60 hover:text-white hover:underline decoration-[#e63e66] underline-offset-4 transition" href="{{ route('categories') }}">All Categories</a></li>@endif @if(\App\Support\Site::hasLlc())<li><a class="text-white/60 hover:text-white hover:underline decoration-[#e63e66] underline-offset-4 transition" href="{{ route('llc') }}">LLC Formation</a></li><li><a class="text-white/60 hover:text-white hover:underline decoration-[#e63e66] underline-offset-4 transition" href="{{ route('bank') }}">Business Bank Account</a></li>@endif @if(\App\Support\Site::hasAds())<li><a class="text-white/60 hover:text-white hover:underline decoration-[#e63e66] underline-offset-4 transition" href="{{ route('digital') }}">Digital Products</a></li>@endif</ul></div>
