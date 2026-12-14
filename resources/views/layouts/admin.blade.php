@@ -106,7 +106,7 @@ $initials = strtoupper(substr($au->name, 0, 1));
             @foreach($groups as $title => $items)
                 @if($title !== '')<p class="px-3 pb-1.5 pt-6 text-[10.5px] font-semibold uppercase tracking-[.16em] text-slate-400">{{ $title }}</p>@endif
                 @foreach($items as [$r,$l,$ic,$pm])
-                    @php $on = request()->routeIs(preg_replace('/\.(index|dashboard)$/','.*',$r), $r.'.*') || ($r === 'admin.products.index' && request()->routeIs('admin.categories.*')); $bc = $badges[$r] ?? 0; @endphp
+                    @php $on = $r === 'admin.dashboard' ? request()->routeIs('admin.dashboard') : (request()->routeIs(preg_replace('/\.(index|dashboard)$/','.*',$r), $r.'.*') || ($r === 'admin.products.index' && request()->routeIs('admin.categories.*'))); $bc = $badges[$r] ?? 0; @endphp
                     <a href="{{ route($r) }}" class="flex items-center gap-3 rounded-xl px-3 py-2 transition {{ $on ? 'bg-[#fdeee3] font-semibold text-[#d9480f]' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
                         <x-icon :name="$ic" class="h-[18px] w-[18px] shrink-0"/>
                         <span class="flex-1 truncate">{{ $l }}</span>
